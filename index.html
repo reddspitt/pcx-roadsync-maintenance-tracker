@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Kalkulator servis & cek kode DTC Honda PCX 160 RoadSync. Hitung sisa KM tiap part secara independen.">
-    <title>PCX 160 RoadSync - Kalkulator Servis & Cek DTC</title>
+    <meta name="description" content="Kalkulator servis & cek kode DTC Honda PCX 160 RoadSync. Buku servis digital dengan riwayat penggantian part.">
+    <title>PCX 160 RoadSync - Kalkulator Servis, Buku Servis & Cek DTC</title>
     <style>
         :root {
             --bg: #f0f2f5;
@@ -49,7 +49,7 @@
             margin: 0;
         }
         .container {
-            max-width: 720px;
+            max-width: 760px;
             margin: auto;
             background: var(--card);
             padding: 20px;
@@ -59,12 +59,12 @@
         h2 { color: var(--primary); text-align: center; margin-top: 0; }
         h3 { color: var(--info); border-bottom: 2px solid var(--border); padding-bottom: 5px; margin-top: 25px; }
         label { font-weight: bold; font-size: 14px; display: block; margin-top: 10px; }
-        input[type="number"], select {
+        input[type="number"], input[type="date"], input[type="text"], select {
             padding: 10px; width: 100%; margin-bottom: 10px;
             border: 1px solid var(--input-border); border-radius: 5px;
             font-size: 14px; background: var(--card); color: var(--text);
         }
-        input[type="number"]:focus, select:focus { outline: 2px solid var(--info); outline-offset: 1px; }
+        input:focus, select:focus { outline: 2px solid var(--info); outline-offset: 1px; }
         button {
             padding: 12px; width: 100%; background: var(--primary); color: white;
             border: none; border-radius: 5px; cursor: pointer;
@@ -77,6 +77,11 @@
             margin-top: 8px; font-size: 13px; padding: 8px;
         }
         button.secondary:hover { background: var(--warn-bg); }
+        button.small {
+            padding: 6px 10px; font-size: 12px; width: auto; margin: 0;
+        }
+        button.danger { background: #c62828; }
+        button.danger:hover { background: #b71c1c; }
         .result-box {
             margin-top: 15px; padding: 15px;
             background: var(--info-bg); border-left: 5px solid var(--info);
@@ -84,7 +89,6 @@
         }
         .result-box.active { display: block; }
         .warning { background: var(--warn-bg); border-left-color: var(--primary); }
-        .ok { background: var(--ok-bg); border-left-color: var(--ok); }
         code {
             background: var(--code-bg); padding: 2px 5px; border-radius: 3px;
             font-weight: bold; color: var(--primary);
@@ -96,18 +100,16 @@
         details summary { cursor: pointer; font-weight: bold; color: var(--info); }
         .storage-info { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
 
-        /* ==== TABEL PART INDEPENDEN ==== */
-        .part-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .part-table th, .part-table td {
+        /* ==== TABEL PART ==== */
+        .part-table, .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .part-table th, .part-table td,
+        .history-table th, .history-table td {
             padding: 8px 6px; border-bottom: 1px solid var(--border);
             font-size: 13px; text-align: left; vertical-align: middle;
         }
-        .part-table th {
+        .part-table th, .history-table th {
             background: var(--bg); color: var(--text-muted);
             font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
-        }
-        .part-table input[type="number"] {
-            width: 100px; margin: 0; padding: 6px 8px; font-size: 13px;
         }
         .part-name { font-weight: bold; }
         .part-name small { display: block; font-weight: normal; color: var(--text-muted); font-size: 11px; }
@@ -118,24 +120,63 @@
         .status-ok    { background: var(--ok-bg);     color: var(--ok); }
         .status-warn  { background: var(--warn-bg);   color: var(--primary); }
         .status-none  { background: var(--bg);        color: var(--text-muted); }
-        .reset-btn {
-            background: transparent; border: 1px solid var(--border);
-            color: var(--text-muted); border-radius: 4px;
-            padding: 4px 8px; font-size: 11px; cursor: pointer; width: auto; margin: 0;
-        }
-        .reset-btn:hover { background: var(--warn-bg); color: var(--primary); border-color: var(--primary); }
         .summary-bar {
             margin-top: 15px; padding: 12px; border-radius: 6px;
             background: var(--info-bg); border-left: 5px solid var(--info);
             font-size: 13px; line-height: 1.5;
         }
         .summary-bar.has-warn { background: var(--warn-bg); border-left-color: var(--primary); }
+
+        /* ==== FORM HISTORY ==== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-grid label { margin-top: 0; }
+
+        /* ==== HISTORY TABLE ==== */
+        .history-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; margin-top: 10px;
+        }
+        .history-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .history-table td.actions { white-space: nowrap; text-align: right; }
+        .history-table .empty-row td {
+            text-align: center; color: var(--text-muted); font-style: italic; padding: 20px;
+        }
+        .history-table tr:hover { background: var(--bg); }
+        .history-table .km-col, .history-table .biaya-col { text-align: right; font-variant-numeric: tabular-nums; }
+        .history-table .tanggal-col { white-space: nowrap; }
+        .total-biaya {
+            margin-top: 8px; text-align: right; font-size: 13px; color: var(--text-muted);
+        }
+        .total-biaya strong { color: var(--primary); }
+        .file-input {
+            display: none;
+        }
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--text); color: var(--card);
+            padding: 10px 18px; border-radius: 6px; font-size: 13px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { background: var(--primary); color: #fff; }
         @media (max-width: 560px) {
-            .part-table thead { display: none; }
-            .part-table tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
-            .part-table td { display: flex; justify-content: space-between; align-items: center; border: none; padding: 4px 0; }
-            .part-table td::before { content: attr(data-label); font-weight: bold; color: var(--text-muted); font-size: 11px; }
-            .part-table input[type="number"] { width: 90px; }
+            .part-table thead, .history-table thead { display: none; }
+            .part-table tr, .history-table tr {
+                display: block; padding: 8px 0;
+                border-bottom: 1px solid var(--border);
+            }
+            .part-table td, .history-table td {
+                display: flex; justify-content: space-between; align-items: center;
+                border: none; padding: 4px 0;
+            }
+            .part-table td::before, .history-table td::before {
+                content: attr(data-label); font-weight: bold;
+                color: var(--text-muted); font-size: 11px; margin-right: 8px;
+            }
+            .history-table td.actions { justify-content: flex-end; }
+            .history-table td.actions::before { display: none; }
         }
     </style>
 </head>
@@ -146,33 +187,86 @@
 
     <label for="kmSekarang">Odometer Saat Ini (KM):</label>
     <input type="number" id="kmSekarang" placeholder="Contoh: 15000" min="0" value="15000" inputmode="numeric">
-    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">Ubah odometer → semua status di bawah otomatis diperbarui.</p>
+    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">Ubah odometer → status semua part otomatis diperbarui.</p>
 
-    <!-- FITUR 1: STATUS SEMUA PART (INDEPENDEN) -->
+    <!-- ============ FITUR 1: STATUS PART ============ -->
     <h3>1. Status & Sisa KM Tiap Part</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:0;">
+        KM terakhir tiap part <strong>otomatis diambil dari Buku Servis</strong> (entri terbaru per part). Catat penggantian di bagian 2 agar status di sini terisi.
+    </p>
 
-    <table class="part-table" id="partTable">
+    <table class="part-table">
         <thead>
             <tr>
                 <th>Part</th>
                 <th>KM Terakhir</th>
                 <th>Status</th>
-                <th></th>
             </tr>
         </thead>
-        <tbody id="partTbody">
-            <!-- diisi JS -->
-        </tbody>
+        <tbody id="partTbody"></tbody>
     </table>
 
     <div id="summaryBar" class="summary-bar" role="status" aria-live="polite">
-        Isi KM terakhir untuk tiap part yang sudah pernah diganti.
+        Belum ada data servis. Catat penggantian part di bagian 2.
     </div>
+
+    <!-- ============ FITUR 2: BUKU SERVIS ============ -->
+    <h3>2. Buku Servis (Riwayat Penggantian)</h3>
+
+    <div class="form-grid">
+        <div>
+            <label for="hPart">Part:</label>
+            <select id="hPart">
+                <option value="oli-mesin">Oli Mesin</option>
+                <option value="oli-gardan">Oli Gardan</option>
+                <option value="busi">Busi</option>
+                <option value="v-belt">V-Belt CVT</option>
+                <option value="filter-udara">Filter Udara</option>
+            </select>
+        </div>
+        <div>
+            <label for="hTanggal">Tanggal:</label>
+            <input type="date" id="hTanggal">
+        </div>
+        <div>
+            <label for="hKm">KM Saat Ganti:</label>
+            <input type="number" id="hKm" placeholder="Contoh: 14000" min="0" inputmode="numeric">
+        </div>
+        <div>
+            <label for="hHarga">Harga Part (Rp):</label>
+            <input type="number" id="hHarga" placeholder="Contoh: 55000" min="0" inputmode="numeric">
+        </div>
+    </div>
+    <button onclick="tambahHistory()" aria-label="Simpan entri servis">➕ Simpan Entri Servis</button>
+
+    <div class="history-header">
+        <h3 style="margin:0;border:none;padding:0;">📖 Riwayat Servis</h3>
+        <div class="history-actions">
+            <button class="small secondary" onclick="exportJSON()" aria-label="Ekspor data JSON">⬇️ Ekspor JSON</button>
+            <button class="small secondary" onclick="document.getElementById('fileImport').click()" aria-label="Impor data JSON">⬆️ Impor JSON</button>
+            <button class="small danger" onclick="hapusSemuaHistory()" aria-label="Hapus semua riwayat">🗑️ Hapus Semua</button>
+            <input type="file" id="fileImport" class="file-input" accept="application/json,.json" onchange="importJSON(event)">
+        </div>
+    </div>
+
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Part</th>
+                <th>KM</th>
+                <th>Harga</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="historyTbody"></tbody>
+    </table>
+    <div id="totalBiaya" class="total-biaya"></div>
 
     <br>
 
-    <!-- FITUR 2: PENCARIAN DTC -->
-    <h3>2. Cek Kode Kedip MIL (Kerusakan)</h3>
+    <!-- ============ FITUR 3: DTC ============ -->
+    <h3>3. Cek Kode Kedip MIL (Kerusakan)</h3>
 
     <details>
         <summary>📖 Cara Membaca Kedipan MIL</summary>
@@ -200,16 +294,18 @@
     <div class="storage-info" id="storageInfo"></div>
 </div>
 
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script>
     // ============================================================
-    // KONFIGURASI PART — tiap part independen, punya interval sendiri
+    // KONFIGURASI PART
     // ============================================================
     const PART_DATA = {
-        "oli-mesin":   { nama: "Oli Mesin",    interval: 4000,  part_number: "08C35-K1Z-800A" },
-        "oli-gardan":  { nama: "Oli Gardan",   interval: 8000,  part_number: "08C35-K1Z-800A" },
-        "busi":        { nama: "Busi",         interval: 12000, part_number: "98056-56718" },
-        "v-belt":      { nama: "V-Belt CVT",   interval: 24000, part_number: "23100-K1Z-T01" },
-        "filter-udara":{ nama: "Filter Udara", interval: 12000, part_number: "17220-K1Z-T01" }
+        "oli-mesin":   { nama: "Oli Mesin",    interval: 4000  },
+        "oli-gardan":  { nama: "Oli Gardan",   interval: 8000  },
+        "busi":        { nama: "Busi",         interval: 12000 },
+        "v-belt":      { nama: "V-Belt CVT",   interval: 24000 },
+        "filter-udara":{ nama: "Filter Udara", interval: 12000 }
     };
 
     // ============================================================
@@ -225,177 +321,143 @@
     };
 
     // ============================================================
-    // STORAGE — key per part: { "oli-mesin": 10000, "busi": 8000, ... }
+    // STORAGE: HISTORY (Level 2)
+    // Struktur: array of { id, part, km, tanggal, harga, createdAt }
     // ============================================================
-    const STORAGE_KEY = 'pcx160_kmTerakhir_v2';
+    const HISTORY_KEY = 'pcx160_history_v1';
 
-    function getStoredKm() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
-        catch (e) { return {}; }
+    function getHistory() {
+        try {
+            const raw = localStorage.getItem(HISTORY_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
     }
-    function setStoredKm(data) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); showStorageInfo(); }
-        catch (e) { console.warn('Gagal simpan:', e); }
-    }
-    function showStorageInfo() {
-        const data = getStoredKm();
-        const n = Object.keys(data).length;
-        document.getElementById('storageInfo').textContent =
-            n ? `💾 ${n} data KM terakhir part tersimpan di perangkat ini.` : '';
+    function setHistory(arr) {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); }
+        catch (e) { console.warn('Gagal simpan history:', e); showToast('Gagal menyimpan data.', true); }
     }
 
+    // KM terakhir per part DITURUNKAN dari history (entri terbaru per part)
+    function getKmTerakhirPerPart() {
+        const result = {};
+        getHistory().forEach(h => {
+            if (!PART_DATA[h.part]) return;
+            if (result[h.part] === undefined || h.km > result[h.part]) {
+                result[h.part] = h.km;
+            }
+        });
+        return result;
+    }
+
     // ============================================================
-    // HITUNG STATUS UNTUK SATU PART (independen)
+    // TOAST
+    // ============================================================
+    let toastTimer = null;
+    function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.toggle('error', !!isError);
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // ============================================================
+    // HELPER FORMAT
+    // ============================================================
+    const fmt = n => Number(n).toLocaleString('id-ID');
+    const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    function fmtTanggal(iso) {
+        if (!iso) return '-';
+        const [y, m, d] = iso.split('-');
+        if (!y || !m || !d) return iso;
+        return `${d}/${m}/${y}`;
+    }
+
+    // ============================================================
+    // STATUS PART
     // ============================================================
     function hitungStatusPart(partKey, kmTerakhir, kmSekarang) {
         const part = PART_DATA[partKey];
-        if (!Number.isFinite(kmTerakhir) || kmTerakhir < 0) {
-            return { status: 'none', sisa: null, kmBerjalan: null };
-        }
-        if (kmTerakhir > kmSekarang) {
-            return { status: 'invalid', sisa: null, kmBerjalan: null };
-        }
+        if (!Number.isFinite(kmTerakhir) || kmTerakhir < 0) return { status: 'none' };
+        if (kmTerakhir > kmSekarang) return { status: 'invalid' };
         const kmBerjalan = kmSekarang - kmTerakhir;
         const sisa = part.interval - kmBerjalan;
-        if (sisa <= 0) return { status: 'overdue', sisa, kmBerjalan };
-        if (sisa <= 500) return { status: 'warn', sisa, kmBerjalan };
-        return { status: 'ok', sisa, kmBerjalan };
+        if (sisa <= 0) return { status: 'overdue', sisa };
+        if (sisa <= 500) return { status: 'warn', sisa };
+        return { status: 'ok', sisa };
     }
 
-    // ============================================================
-    // RENDER TABEL PART
-    // ============================================================
-    function renderTable() {
+    function renderPartTable() {
         const tbody = document.getElementById('partTbody');
-        const stored = getStoredKm();
         const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
+        const kmTerakhirMap = getKmTerakhirPerPart();
         tbody.innerHTML = '';
 
         Object.keys(PART_DATA).forEach(key => {
             const part = PART_DATA[key];
-            const kmTerakhir = stored[key];
+            const kmTerakhir = kmTerakhirMap[key];
             const tr = document.createElement('tr');
 
-            // --- Kolom 1: Nama part ---
+            // Nama
             const tdName = document.createElement('td');
             tdName.setAttribute('data-label', 'Part');
-            tdName.innerHTML = `<span class="part-name">${part.nama}<small>Interval ${part.interval.toLocaleString('id-ID')} KM</small></span>`;
+            tdName.innerHTML = `<span class="part-name">${part.nama}<small>Interval ${fmt(part.interval)} KM</small></span>`;
 
-            // --- Kolom 2: Input KM terakhir (independen per part) ---
-            const tdInput = document.createElement('td');
-            tdInput.setAttribute('data-label', 'KM Terakhir');
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.min = '0';
-            input.inputMode = 'numeric';
-            input.placeholder = 'Belum diisi';
-            input.value = kmTerakhir !== undefined ? kmTerakhir : '';
-            input.id = 'km-' + key;
-            input.setAttribute('aria-label', `KM terakhir ganti ${part.nama}`);
-            // Setiap perubahan input → simpan + update hanya baris ini + summary
-            input.addEventListener('input', () => {
-                const val = parseFloat(input.value);
-                const s = getStoredKm();
-                if (Number.isFinite(val) && val >= 0) s[key] = val;
-                else delete s[key];
-                setStoredKm(s);
-                updateRowStatus(key);
-                updateSummary();
-            });
-            tdInput.appendChild(input);
+            // KM terakhir
+            const tdKm = document.createElement('td');
+            tdKm.setAttribute('data-label', 'KM Terakhir');
+            tdKm.textContent = kmTerakhir !== undefined ? fmt(kmTerakhir) + ' KM' : '—';
 
-            // --- Kolom 3: Status (akan diisi updateRowStatus) ---
+                        // Status
             const tdStatus = document.createElement('td');
             tdStatus.setAttribute('data-label', 'Status');
-            tdStatus.id = 'status-' + key;
-            tdStatus.textContent = '—';
-
-            // --- Kolom 4: Reset ---
-            const tdReset = document.createElement('td');
-            tdReset.setAttribute('data-label', 'Aksi');
-            const btn = document.createElement('button');
-            btn.className = 'reset-btn';
-            btn.type = 'button';
-            btn.textContent = 'Reset';
-            btn.setAttribute('aria-label', `Reset KM terakhir ${part.nama}`);
-            btn.onclick = () => resetPart(key);
-            tdReset.appendChild(btn);
+            if (kmTerakhir === undefined) {
+                tdStatus.innerHTML = '<span class="status-badge status-none">Belum ada data</span>';
+            } else if (!Number.isFinite(kmSekarang)) {
+                tdStatus.innerHTML = '<span class="status-badge status-none">Isi odometer</span>';
+            } else if (kmTerakhir > kmSekarang) {
+                tdStatus.innerHTML = '<span class="status-badge status-warn">⚠ KM tidak valid</span>';
+            } else {
+                const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
+                if (r.status === 'overdue')
+                    tdStatus.innerHTML = `<span class="status-badge status-warn">⚠ OVERDUE ${fmt(Math.abs(r.sisa))} KM</span>`;
+                else if (r.status === 'warn')
+                    tdStatus.innerHTML = `<span class="status-badge status-warn">🔔 Sisa ${fmt(r.sisa)} KM</span>`;
+                else
+                    tdStatus.innerHTML = `<span class="status-badge status-ok">✅ Sisa ${fmt(r.sisa)} KM</span>`;
+            }
 
             tr.appendChild(tdName);
-            tr.appendChild(tdInput);
+            tr.appendChild(tdKm);
             tr.appendChild(tdStatus);
-            tr.appendChild(tdReset);
             tbody.appendChild(tr);
-
-            updateRowStatus(key);
         });
 
         updateSummary();
     }
 
-    // ============================================================
-    // UPDATE STATUS SATU BARIS (tidak sentuh part lain)
-    // ============================================================
-    function updateRowStatus(partKey) {
-        const el = document.getElementById('status-' + partKey);
-        if (!el) return;
-        const stored = getStoredKm();
-        const kmTerakhir = stored[partKey];
-        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
-
-        if (!Number.isFinite(kmSekarang)) {
-            el.innerHTML = '<span class="status-badge status-none">Isi odometer</span>';
-            return;
-        }
-        if (kmTerakhir === undefined) {
-            el.innerHTML = '<span class="status-badge status-none">Belum diisi</span>';
-            return;
-        }
-        if (kmTerakhir > kmSekarang) {
-            el.innerHTML = '<span class="status-badge status-warn">⚠ KM invalid</span>';
-            return;
-        }
-        const r = hitungStatusPart(partKey, kmTerakhir, kmSekarang);
-        if (r.status === 'overdue') {
-            el.innerHTML = `<span class="status-badge status-warn">⚠ OVERDUE ${Math.abs(r.sisa).toLocaleString('id-ID')} KM</span>`;
-        } else if (r.status === 'warn') {
-            el.innerHTML = `<span class="status-badge status-warn">🔔 Sisa ${r.sisa.toLocaleString('id-ID')} KM</span>`;
-        } else {
-            el.innerHTML = `<span class="status-badge status-ok">✅ Sisa ${r.sisa.toLocaleString('id-ID')} KM</span>`;
-        }
-    }
-
-    // ============================================================
-    // SUMMARY — ringkasan semua part, tapi tiap part tetap independen
-    // ============================================================
     function updateSummary() {
         const bar = document.getElementById('summaryBar');
         const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
-        const stored = getStoredKm();
+        const kmTerakhirMap = getKmTerakhirPerPart();
 
-        if (!Number.isFinite(kmSekarang)) {
-            bar.textContent = 'Isi odometer saat ini untuk melihat status semua part.';
-            bar.classList.remove('has-warn');
-            return;
-        }
-
-        const overdue = [];
-        const warn = [];
-        const ok = [];
+        const overdue = [], warn = [], ok = [];
         let belum = 0;
 
         Object.keys(PART_DATA).forEach(key => {
-            const kmTerakhir = stored[key];
-            if (kmTerakhir === undefined || kmTerakhir > kmSekarang) { belum++; return; }
+            const kmTerakhir = kmTerakhirMap[key];
+            if (kmTerakhir === undefined || !Number.isFinite(kmSekarang) || kmTerakhir > kmSekarang) { belum++; return; }
             const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
             const nama = PART_DATA[key].nama;
-            if (r.status === 'overdue') overdue.push(`${nama} (+${Math.abs(r.sisa).toLocaleString('id-ID')} KM)`);
-            else if (r.status === 'warn') warn.push(`${nama} (sisa ${r.sisa.toLocaleString('id-ID')} KM)`);
+            if (r.status === 'overdue') overdue.push(`${nama} (+${fmt(Math.abs(r.sisa))} KM)`);
+            else if (r.status === 'warn') warn.push(`${nama} (sisa ${fmt(r.sisa)} KM)`);
             else ok.push(nama);
         });
 
         if (overdue.length === 0 && warn.length === 0 && ok.length === 0) {
-            bar.textContent = 'Isi KM terakhir untuk tiap part yang sudah pernah diganti.';
+            bar.textContent = 'Belum ada data servis. Catat penggantian part di bagian 2.';
             bar.classList.remove('has-warn');
             return;
         }
@@ -409,19 +471,293 @@
         }
         if (warn.length) html += `<div>🔔 <strong>Segera ganti:</strong> ${warn.join(', ')}</div>`;
         if (ok.length) html += `<div>✅ <strong>Aman:</strong> ${ok.join(', ')}</div>`;
-        if (belum) html += `<div style="color:var(--text-muted);font-size:12px">ℹ️ ${belum} part belum diisi / tidak valid.</div>`;
-
+        if (belum) html += `<div style="color:var(--text-muted);font-size:12px">ℹ️ ${belum} part belum ada data / belum valid.</div>`;
         bar.innerHTML = html;
     }
 
     // ============================================================
-    // RESET SATU PART SAJA
+    // HISTORY: TAMBAH
     // ============================================================
-    function resetPart(partKey) {
-        const stored = getStoredKm();
-        if (stored[partKey] === undefined) {
-            alert(`Belum ada data KM terakhir untuk ${PART_DATA[partKey].nama}.`);
+    function tambahHistory() {
+        const part = document.getElementById('hPart').value;
+        const tanggal = document.getElementById('hTanggal').value;
+        const km = parseFloat(document.getElementById('hKm').value);
+        const harga = parseFloat(document.getElementById('hHarga').value);
+
+        if (!tanggal) return showToast('Tanggal wajib diisi.', true);
+        if (!Number.isFinite(km) || km < 0) return showToast('KM saat ganti tidak valid.', true);
+        if (!Number.isFinite(harga) || harga < 0) return showToast('Harga part tidak valid.', true);
+
+        const history = getHistory();
+        const entry = {
+            id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+            part,
+            km,
+            tanggal,
+            harga,
+            createdAt: new Date().toISOString()
+        };
+        history.push(entry);
+        setHistory(history);
+
+        // Reset form
+        document.getElementById('hKm').value = '';
+        document.getElementById('hHarga').value = '';
+        // tanggal biarkan agar user bisa input beberapa part di tanggal yang sama
+
+        renderHistory();
+        renderPartTable();
+        showToast(`✅ Tersimpan: ${PART_DATA[part].nama} @ ${fmt(km)} KM`);
+    }
+
+    // ============================================================
+    // HISTORY: HAPUS SATU
+    // ============================================================
+    function hapusHistory(id) {
+        const history = getHistory();
+        const entry = history.find(h => h.id === id);
+        if (!entry) return;
+        const nama = PART_DATA[entry.part]?.nama || entry.part;
+        if (!confirm(`Hapus entri: ${nama} — ${fmt(entry.km)} KM (${fmtTanggal(entry.tanggal)})?`)) return;
+        setHistory(history.filter(h => h.id !== id));
+        renderHistory();
+        renderPartTable();
+        showToast('🗑️ Entri dihapus.');
+    }
+
+    // ============================================================
+    // HISTORY: HAPUS SEMUA
+    // ============================================================
+    function hapusSemuaHistory() {
+        if (getHistory().length === 0) return showToast('Riwayat sudah kosong.');
+        if (!confirm('Hapus SEMUA riwayat servis? Tindakan ini tidak bisa dibatalkan. Disarankan Ekspor JSON dulu sebagai backup.')) return;
+        setHistory([]);
+        renderHistory();
+        renderPartTable();
+        showToast('🗑️ Semua riwayat dihapus.');
+    }
+
+    // ============================================================
+    // HISTORY: RENDER TABEL
+    // ============================================================
+    function renderHistory() {
+        const tbody = document.getElementById('historyTbody');
+        const history = getHistory();
+
+        if (history.length === 0) {
+            tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Belum ada entri servis. Catat penggantian part di atas.</td></tr>`;
+            document.getElementById('totalBiaya').innerHTML = '';
+            showStorageInfo();
             return;
         }
-        if (!confirm(`Hapus data KM terakhir untuk ${PART_DATA[partKey].nama} saja? Part lain tidak terpengaruh.`)) return;
-        delete stored[partKey
+
+        // Urutkan: terbaru dulu (berdasarkan tanggal, lalu createdAt)
+        const sorted = [...history].sort((a, b) => {
+            if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? 1 : -1;
+            return (b.createdAt || '').localeCompare(a.createdAt || '');
+        });
+
+        tbody.innerHTML = '';
+        let total = 0;
+
+        sorted.forEach(h => {
+            total += Number(h.harga) || 0;
+            const tr = document.createElement('tr');
+
+            const tdTgl = document.createElement('td');
+            tdTgl.setAttribute('data-label', 'Tanggal');
+            tdTgl.className = 'tanggal-col';
+            tdTgl.textContent = fmtTanggal(h.tanggal);
+
+            const tdPart = document.createElement('td');
+            tdPart.setAttribute('data-label', 'Part');
+            tdPart.textContent = PART_DATA[h.part]?.nama || h.part;
+
+            const tdKm = document.createElement('td');
+            tdKm.setAttribute('data-label', 'KM');
+            tdKm.className = 'km-col';
+            tdKm.textContent = fmt(h.km) + ' KM';
+
+            const tdHarga = document.createElement('td');
+            tdHarga.setAttribute('data-label', 'Harga');
+            tdHarga.className = 'biaya-col';
+            tdHarga.textContent = fmtRp(h.harga);
+
+            const tdAct = document.createElement('td');
+            tdAct.setAttribute('data-label', 'Aksi');
+            tdAct.className = 'actions';
+            const btn = document.createElement('button');
+            btn.className = 'small danger';
+            btn.type = 'button';
+            btn.textContent = 'Hapus';
+            btn.setAttribute('aria-label', `Hapus entri ${PART_DATA[h.part]?.nama || h.part}`);
+            btn.onclick = () => hapusHistory(h.id);
+            tdAct.appendChild(btn);
+
+            tr.appendChild(tdTgl);
+            tr.appendChild(tdPart);
+            tr.appendChild(tdKm);
+            tr.appendChild(tdHarga);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalBiaya').innerHTML =
+            `Total pengeluaran servis: <strong>${fmtRp(total)}</strong> (${history.length} entri)`;
+        showStorageInfo();
+    }
+
+    // ============================================================
+    // EXPORT / IMPORT JSON
+    // ============================================================
+    function exportJSON() {
+        const history = getHistory();
+        if (history.length === 0) return showToast('Tidak ada data untuk diekspor.', true);
+        const payload = {
+            app: 'PCX160-RoadSync-Tool',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            history
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const tgl = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `pcx160-servis-backup-${tgl}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('⬇️ File JSON berhasil diunduh.');
+    }
+
+    function importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                // Dukung dua format: { history: [...] } atau langsung array
+                let incoming = null;
+                if (parsed && Array.isArray(parsed.history)) incoming = parsed.history;
+                else if (Array.isArray(parsed)) incoming = parsed;
+                else throw new Error('Format tidak dikenali.');
+
+                // Validasi & sanitasi tiap entri
+                const cleaned = [];
+                incoming.forEach(h => {
+                    if (!h || typeof h !== 'object') return;
+                    if (!PART_DATA[h.part]) return;
+                    const km = Number(h.km);
+                    const harga = Number(h.harga);
+                    if (!Number.isFinite(km) || km < 0) return;
+                    if (!Number.isFinite(harga) || harga < 0) return;
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.tanggal || '')) return;
+                    cleaned.push({
+                        id: h.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+                        part: h.part,
+                        km,
+                        tanggal: h.tanggal,
+                        harga,
+                        createdAt: h.createdAt || new Date().toISOString()
+                    });
+                });
+
+                if (cleaned.length === 0) {
+                    showToast('File tidak berisi entri valid.', true);
+                    return;
+                }
+
+                // Mode: tanya user — merge atau replace
+                const existing = getHistory();
+                let mode = 'replace';
+                if (existing.length > 0) {
+                    const pilihan = confirm(
+                        `Ditemukan ${cleaned.length} entri valid di file.\n` +
+                        `Riwayat saat ini: ${existing.length} entri.\n\n` +
+                        `OK = GABUNG (merge, hindari duplikat id)\n` +
+                        `Cancel = GANTI TOTAL (replace)`
+                    );
+                    mode = pilihan ? 'merge' : 'replace';
+                }
+
+                let finalArr;
+                if (mode === 'merge') {
+                    const map = new Map();
+                    existing.forEach(h => map.set(h.id, h));
+                    cleaned.forEach(h => map.set(h.id, h)); // file menang jika id sama
+                    finalArr = Array.from(map.values());
+                } else {
+                    finalArr = cleaned;
+                }
+
+                setHistory(finalArr);
+                renderHistory();
+                renderPartTable();
+                showToast(`⬆️ Impor berhasil: ${cleaned.length} entri (${mode}).`);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal impor: ' + err.message, true);
+            } finally {
+                event.target.value = ''; // reset agar bisa impor file yang sama lagi
+            }
+        };
+        reader.onerror = () => showToast('Gagal membaca file.', true);
+        reader.readAsText(file);
+    }
+
+    // ============================================================
+    // INFO STORAGE
+    // ============================================================
+    function showStorageInfo() {
+        const n = getHistory().length;
+        document.getElementById('storageInfo').textContent =
+            n ? `💾 ${n} entri servis tersimpan di perangkat ini. Backup rutin via Ekspor JSON!`
+              : '💾 Belum ada data tersimpan.';
+    }
+
+    // ============================================================
+    // DTC
+    // ============================================================
+    function cekDTC() {
+        const kode = document.getElementById('kodeKedip').value;
+        const box = document.getElementById('hasilDtc');
+        box.classList.add('active');
+        const data = databaseGlobal[kode];
+        if (data) {
+            box.innerHTML = `<strong>Komponen Rusak:</strong> ${data.komponen}<br>
+                             <strong>Gejala:</strong> ${data.gejala}<br><br>
+                             <strong>Solusi:</strong> ${data.solusi}<br><br>
+                             <strong>Part Number:</strong> <code>${data.part_number}</code>`;
+            box.classList.remove('warning');
+        } else {
+            box.innerHTML = 'Kode tidak ditemukan di database.';
+            box.classList.add('warning');
+        }
+    }
+
+    // ============================================================
+    // INISIALISASI
+    // ============================================================
+    document.getElementById('kmSekarang').addEventListener('input', () => {
+        renderPartTable();
+    });
+
+    // Default tanggal hari ini
+    (function setDefaultDate() {
+        const d = new Date();
+        const iso = d.getFullYear() + '-' +
+            String(d.getMonth() + 1).padStart(2, '0') + '-' +
+            String(d.getDate()).padStart(2, '0');
+        document.getElementById('hTanggal').value = iso;
+    })();
+
+    renderPartTable();
+    renderHistory();
+    showStorageInfo();
+</script>
+
+</body>
+</html>
