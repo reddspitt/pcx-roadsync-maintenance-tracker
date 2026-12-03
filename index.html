@@ -1,1187 +1,427 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PCX160 RoadSync – Pemantau Servis</title>
-<style>
-:root{--bg:#e9edf2;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#d3dae3;--red:#c8102e;--blue:#1f5fa8;--ok:#1b7f4b;--warn:#b26a00;--bad:#b3261e;--okbg:#e6f4ec;--warnbg:#fff3df;--badbg:#fdeceb;--infobg:#e8f0fa}
-@media (prefers-color-scheme:dark){:root{--bg:#141a22;--card:#1d2631;--ink:#e8edf3;--mute:#9aa6b5;--line:#2f3b4a;--red:#ff5a6e;--blue:#7db4f0;--ok:#5fd18f;--warn:#f2b14d;--bad:#ff8f87;--okbg:#17302400;--warnbg:#3a2d12;--badbg:#3b1b1a;--infobg:#1b2c42}
-:root{--okbg:#173024}}
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.5 Bahnschrift,"Segoe UI",system-ui,sans-serif}
-main{max-width:620px;margin:auto}
-h1{margin:4px 0 2px;font-size:24px}
-.sub{margin:0 0 16px;color:var(--mute);font-size:13px}
-section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:16px;margin-bottom:16px}
-h2{margin:0 0 4px;font-size:18px}
-.hint{margin:0 0 10px;color:var(--mute);font-size:13px}
-label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
-input,select{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-button{width:100%;margin-top:12px;padding:12px;font:inherit;font-weight:700;color:#fff;background:var(--red);border:0;border-radius:4px;cursor:pointer}
-button:hover{filter:brightness(.92)}
-.res{display:none;margin-top:12px;padding:12px 12px 12px 14px;border-left:6px solid var(--blue);background:var(--infobg);border-radius:4px}
-.res.ok{border-color:var(--ok);background:var(--okbg)}
-.res.warn{border-color:var(--warn);background:var(--warnbg)}
-.res.bad{border-color:var(--bad);background:var(--badbg)}
-.res strong{display:block;margin-bottom:4px}
-.res p{margin:4px 0}
-.pg{color:var(--mute);font-size:12px}
-details{margin-top:4px}
-summary{cursor:pointer;font-weight:600}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
-td{padding:5px 0;border-bottom:1px solid var(--line)}
-td:last-child{text-align:right}
-.err{color:var(--bad)}
-.acc{border-top:1px solid var(--line);padding:8px 0}
-.acc ol{margin:8px 0 0;padding-left:20px}
-.acc li{margin:4px 0}
-.acc p{margin:8px 0 0}
-.row{display:flex;gap:8px}.row>button{flex:1}
-button.sec{background:var(--blue);color:var(--card)}
-.mini{width:auto;margin:0 0 0 8px;padding:3px 10px;font-size:12px}
-ul.rh{margin:8px 0 0;padding:0;list-style:none}
-ul.rh li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kalkulator servis & cek kode DTC Honda PCX 160 RoadSync. Hitung sisa KM tiap part secara independen.">
+    <title>PCX 160 RoadSync - Kalkulator Servis & Cek DTC</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #333333;
+            --text-muted: #666666;
+            --primary: #d32f2f;
+            --primary-hover: #b71c1c;
+            --info: #1976d2;
+            --info-bg: #e3f2fd;
+            --warn-bg: #ffebee;
+            --ok-bg: #e8f5e9;
+            --ok: #2e7d32;
+            --border: #e0e0e0;
+            --input-border: #ccc;
+            --code-bg: #eeeeee;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --card: #1e1e1e;
+                --text: #e0e0e0;
+                --text-muted: #aaaaaa;
+                --primary: #ef5350;
+                --primary-hover: #e53935;
+                --info: #64b5f6;
+                --info-bg: #1a2a3a;
+                --warn-bg: #3a1a1a;
+                --ok-bg: #1a2a1a;
+                --ok: #66bb6a;
+                --border: #333333;
+                --input-border: #444444;
+                --code-bg: #2a2a2a;
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 15px;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+        }
+        .container {
+            max-width: 720px;
+            margin: auto;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2 { color: var(--primary); text-align: center; margin-top: 0; }
+        h3 { color: var(--info); border-bottom: 2px solid var(--border); padding-bottom: 5px; margin-top: 25px; }
+        label { font-weight: bold; font-size: 14px; display: block; margin-top: 10px; }
+        input[type="number"], select {
+            padding: 10px; width: 100%; margin-bottom: 10px;
+            border: 1px solid var(--input-border); border-radius: 5px;
+            font-size: 14px; background: var(--card); color: var(--text);
+        }
+        input[type="number"]:focus, select:focus { outline: 2px solid var(--info); outline-offset: 1px; }
+        button {
+            padding: 12px; width: 100%; background: var(--primary); color: white;
+            border: none; border-radius: 5px; cursor: pointer;
+            font-weight: bold; font-size: 15px; margin-top: 5px;
+        }
+        button:hover { background: var(--primary-hover); }
+        button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+        button.secondary {
+            background: transparent; color: var(--primary); border: 2px solid var(--primary);
+            margin-top: 8px; font-size: 13px; padding: 8px;
+        }
+        button.secondary:hover { background: var(--warn-bg); }
+        .result-box {
+            margin-top: 15px; padding: 15px;
+            background: var(--info-bg); border-left: 5px solid var(--info);
+            border-radius: 5px; display: none; font-size: 14px; line-height: 1.5;
+        }
+        .result-box.active { display: block; }
+        .warning { background: var(--warn-bg); border-left-color: var(--primary); }
+        .ok { background: var(--ok-bg); border-left-color: var(--ok); }
+        code {
+            background: var(--code-bg); padding: 2px 5px; border-radius: 3px;
+            font-weight: bold; color: var(--primary);
+        }
+        details {
+            margin-top: 10px; padding: 10px; background: var(--bg);
+            border-radius: 5px; font-size: 13px; color: var(--text-muted);
+        }
+        details summary { cursor: pointer; font-weight: bold; color: var(--info); }
+        .storage-info { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
+
+        /* ==== TABEL PART INDEPENDEN ==== */
+        .part-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .part-table th, .part-table td {
+            padding: 8px 6px; border-bottom: 1px solid var(--border);
+            font-size: 13px; text-align: left; vertical-align: middle;
+        }
+        .part-table th {
+            background: var(--bg); color: var(--text-muted);
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .part-table input[type="number"] {
+            width: 100px; margin: 0; padding: 6px 8px; font-size: 13px;
+        }
+        .part-name { font-weight: bold; }
+        .part-name small { display: block; font-weight: normal; color: var(--text-muted); font-size: 11px; }
+        .status-badge {
+            display: inline-block; padding: 3px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: bold; white-space: nowrap;
+        }
+        .status-ok    { background: var(--ok-bg);     color: var(--ok); }
+        .status-warn  { background: var(--warn-bg);   color: var(--primary); }
+        .status-none  { background: var(--bg);        color: var(--text-muted); }
+        .reset-btn {
+            background: transparent; border: 1px solid var(--border);
+            color: var(--text-muted); border-radius: 4px;
+            padding: 4px 8px; font-size: 11px; cursor: pointer; width: auto; margin: 0;
+        }
+        .reset-btn:hover { background: var(--warn-bg); color: var(--primary); border-color: var(--primary); }
+        .summary-bar {
+            margin-top: 15px; padding: 12px; border-radius: 6px;
+            background: var(--info-bg); border-left: 5px solid var(--info);
+            font-size: 13px; line-height: 1.5;
+        }
+        .summary-bar.has-warn { background: var(--warn-bg); border-left-color: var(--primary); }
+        @media (max-width: 560px) {
+            .part-table thead { display: none; }
+            .part-table tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
+            .part-table td { display: flex; justify-content: space-between; align-items: center; border: none; padding: 4px 0; }
+            .part-table td::before { content: attr(data-label); font-weight: bold; color: var(--text-muted); font-size: 11px; }
+            .part-table input[type="number"] { width: 90px; }
+        }
+    </style>
 </head>
 <body>
-<main>
-<h1>PCX160 RoadSync</h1>
-<p class="sub">Data diambil dari Buku Pedoman Pemilik dan Garansi PCX160 (RoadSync).</p>
 
-<section aria-labelledby="h-st">
-<h2 id="h-st">Status hari ini</h2>
-<div id="banner" class="res" role="status" aria-live="polite"></div>
-<label for="odoNow">Odometer hari ini (km)</label>
-<input type="number" id="odoNow" inputmode="numeric" min="0" step="1" placeholder="Angka TOTAL di meter">
-<button type="button" id="btnOdo">Simpan odometer</button>
-<div id="resOdo" class="res" role="status" aria-live="polite"></div>
-<p class="pg" id="odoInfo"></p>
-<label for="kmHari">Perkiraan km per hari</label>
-<input type="number" id="kmHari" inputmode="numeric" min="1" step="1" value="160">
-<p class="pg">Dipakai jika catatan odometer belum cukup. Setelah ada 2 catatan di hari berbeda, app menghitung rata-rata sendiri.</p>
-<button type="button" id="btnIcs" class="sec">Buat pengingat kalender (.ics)</button>
-<p class="pg" id="icsNote"></p>
-<p class="pg err" id="stNote"></p>
-</section>
+<div class="container">
+    <h2>🛠️ PCX 160 RoadSync</h2>
 
-<section aria-labelledby="h-rh">
-<h2 id="h-rh">Riwayat servis</h2>
-<p class="hint">Catat tiap servis atau ganti part. Data tersimpan di browser HP ini.</p>
-<label for="rhPart">Yang dikerjakan</label>
-<select id="rhPart"></select>
-<label for="rhKm">Odometer saat servis (km)</label>
-<input type="number" id="rhKm" inputmode="numeric" min="0" step="1">
-<label for="rhTgl">Tanggal</label>
-<input type="date" id="rhTgl">
-<label for="rhBiaya">Biaya (Rp, opsional)</label>
-<input type="number" id="rhBiaya" inputmode="numeric" min="0" step="1">
-<button type="button" id="btnRh">Catat servis</button>
-<div id="resRh" class="res" role="status" aria-live="polite"></div>
-<ul id="rhList" class="rh"></ul>
-<button type="button" id="btnBak" class="sec">Unduh cadangan data</button>
-<label for="fileRes">Pulihkan dari file cadangan</label>
-<input type="file" id="fileRes" accept=".json,application/json">
-<div id="resBak" class="res" role="status" aria-live="polite"></div>
-</section>
+    <label for="kmSekarang">Odometer Saat Ini (KM):</label>
+    <input type="number" id="kmSekarang" placeholder="Contoh: 15000" min="0" value="15000" inputmode="numeric">
+    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">Ubah odometer → semua status di bawah otomatis diperbarui.</p>
 
-<section aria-labelledby="h-kpb">
-<h2 id="h-kpb">Pengingat KPB</h2>
-<p class="hint">KPB berlaku sampai batas KM atau bulan, mana yang tercapai lebih dulu.</p>
-<label for="kpbOdo">Odometer saat ini (km)</label>
-<input type="number" id="kpbOdo" inputmode="numeric" min="0" step="1" placeholder="Contoh: 5200">
-<label for="kpbTgl">Tanggal pembelian (serah terima)</label>
-<input type="date" id="kpbTgl">
-<label for="kpbLast">KPB terakhir yang sudah dilakukan</label>
-<select id="kpbLast"></select>
-<button type="button" id="btnKpb">Hitung KPB berikutnya</button>
-<div id="resKpb" class="res" role="status" aria-live="polite"></div>
-</section>
+    <!-- FITUR 1: STATUS SEMUA PART (INDEPENDEN) -->
+    <h3>1. Status & Sisa KM Tiap Part</h3>
 
-<section aria-labelledby="h-part">
-<h2 id="h-part">Sisa KM part</h2>
-<p class="hint">Interval terisi otomatis dari tabel jadwal berkala buku (hal. 118–119). Bisa diubah jika bengkel menyarankan lain.</p>
-<label for="partSel">Part</label>
-<select id="partSel"></select>
-<label for="partInt">Interval penggantian (km)</label>
-<input type="number" id="partInt" inputmode="numeric" min="1" step="1">
-<label for="partLast">Odometer saat terakhir diganti (km)</label>
-<input type="number" id="partLast" inputmode="numeric" min="0" step="1" placeholder="Contoh: 10000">
-<label for="partOdo">Odometer saat ini (km)</label>
-<input type="number" id="partOdo" inputmode="numeric" min="0" step="1" placeholder="Contoh: 13000">
-<label for="partTgl">Tanggal terakhir diganti (opsional)</label>
-<input type="date" id="partTgl">
-<button type="button" id="btnPart">Hitung sisa KM</button>
-<div id="resPart" class="res" role="status" aria-live="polite"></div>
-<p class="pg" id="partNote"></p>
-</section>
+    <table class="part-table" id="partTable">
+        <thead>
+            <tr>
+                <th>Part</th>
+                <th>KM Terakhir</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="partTbody">
+            <!-- diisi JS -->
+        </tbody>
+    </table>
 
-<section aria-labelledby="h-ind">
-<h2 id="h-ind">Cek indikator dashboard</h2>
-<p class="hint">Pilih kondisi indikator yang Anda lihat.</p>
-<label for="indSel">Kondisi indikator</label>
-<select id="indSel"></select>
-<button type="button" id="btnInd">Lihat arti dan tindakan</button>
-<div id="resInd" class="res" role="status" aria-live="polite"></div>
-</section>
+    <div id="summaryBar" class="summary-bar" role="status" aria-live="polite">
+        Isi KM terakhir untuk tiap part yang sudah pernah diganti.
+    </div>
 
-<section aria-labelledby="h-sv">
-<h2 id="h-sv">Jadwal tiap servis</h2>
-<p class="hint">Apa saja yang dikerjakan di setiap KPB (hal. 118–119).</p>
-<label for="svSel">Servis ke-</label>
-<select id="svSel"></select>
-<div id="svOut" class="res"></div>
-<p class="pg">Ganti tahunan: oli mesin. Minyak rem tiap 2 tahun. Cairan pendingin tiap 3 tahun. Setelah KM tertinggi di tabel, ulangi interval yang sama.</p>
-</section>
+    <br>
 
-<section aria-labelledby="h-pd">
-<h2 id="h-pd">Panduan setting di meter</h2>
-<p class="hint">Langkah dari buku pedoman. Ketuk judul untuk membuka.</p>
-<div id="panduanList"></div>
-</section>
+    <!-- FITUR 2: PENCARIAN DTC -->
+    <h3>2. Cek Kode Kedip MIL (Kerusakan)</h3>
 
-<section aria-labelledby="h-if">
-<h2 id="h-if">Info penting dari buku</h2>
-<div id="infoList"></div>
-</section>
+    <details>
+        <summary>📖 Cara Membaca Kedipan MIL</summary>
+        <p>Putar kunci kontak ke posisi ON (mesin mati). Lampu MIL akan berkedip dengan pola:</p>
+        <ul>
+            <li><strong>Kedipan panjang</strong> = puluhan</li>
+            <li><strong>Kedipan pendek</strong> = satuan</li>
+            <li>Jeda antar kode = sekitar 2 detik</li>
+        </ul>
+        <p>Contoh: 1 kedip panjang + 1 kedip pendek = kode <strong>11</strong> (Sensor Kecepatan).</p>
+    </details>
 
-<section aria-labelledby="h-spec">
-<h2 id="h-spec">Data cepat</h2>
-<details>
-<summary>Spesifikasi servis (hal. 185–186)</summary>
-<table id="specTbl"></table>
-</details>
-</section>
-</main>
+    <label for="kodeKedip">Berapa kali lampu MIL berkedip?</label>
+    <select id="kodeKedip">
+        <option value="1x">1x Kedip (Sensor MAP)</option>
+        <option value="2x">2x Kedip (Sensor CKP)</option>
+        <option value="3x">3x Kedip (Sensor O2)</option>
+        <option value="4x">4x Kedip (Injektor)</option>
+        <option value="7x">7x Kedip (Sensor TP)</option>
+        <option value="11x">11x Kedip (Sensor Kecepatan)</option>
+    </select>
+    <button onclick="cekDTC()" aria-label="Cek kode kerusakan">Cek Kerusakan</button>
+    <div id="hasilDtc" class="result-box" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="dataApp">
-{
- "kpb": [
-  {
-   "n": 1,
-   "km": 1000,
-   "bln": 2,
-   "ket": "Gratis jasa servis + oli mesin"
-  },
-  {
-   "n": 2,
-   "km": 6000,
-   "bln": 6,
-   "ket": "Gratis jasa servis"
-  },
-  {
-   "n": 3,
-   "km": 12000,
-   "bln": 12,
-   "ket": "Gratis jasa servis"
-  },
-  {
-   "n": 4,
-   "km": 18000,
-   "bln": 18,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 5,
-   "km": 24000,
-   "bln": 24,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 6,
-   "km": 30000,
-   "bln": 30,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 7,
-   "km": 36000,
-   "bln": 36,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 8,
-   "km": 42000,
-   "bln": 42,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 9,
-   "km": 48000,
-   "bln": 48,
-   "ket": "Biaya ditanggung konsumen"
-  },
-  {
-   "n": 10,
-   "km": 54000,
-   "bln": 54,
-   "ket": "Biaya ditanggung konsumen"
-  }
- ],
- "parts": [
-  {
-   "id": "oli",
-   "nama": "Oli mesin (ganti)",
-   "interval": 2000,
-   "bln": 6,
-   "catatan": "Buku: ganti di 1.000 km (KPB 1), lalu tiap 6.000 km / 6 bulan. Di app diatur 2.000 km untuk pemakaian berat (ojol 160 km/hari). Interval bisa diubah di kolom di atas."
-  },
-  {
-   "id": "gardan",
-   "nama": "Oli gardan / final drive (ganti)",
-   "interval": 12000,
-   "bln": 12,
-   "catatan": "Ganti tiap 12.000 km / 12 bulan (hal. 118). Pekerjaan ini butuh keterampilan mekanik, sebaiknya di AHASS."
-  },
-  {
-   "id": "busi",
-   "nama": "Busi (ganti)",
-   "interval": 12000,
-   "bln": 12,
-   "catatan": "Diperiksa tiap 6.000 km dan diganti tiap 12.000 km (hal. 118). NGK LMAR8L-9, celah 0,8–0,9 mm."
-  },
-  {
-   "id": "belt",
-   "nama": "Drive belt CVT (ganti)",
-   "interval": 24000,
-   "bln": 24,
-   "catatan": "Diperiksa di 12.000 dan 36.000 km, diganti di 24.000 km (hal. 118)."
-  },
-  {
-   "id": "kopling",
-   "nama": "Kampas kopling (periksa)",
-   "interval": 12000,
-   "bln": 12,
-   "catatan": "Buku hanya menjadwalkan PEMERIKSAAN keausan kampas kopling di 12.000, 24.000, dan 36.000 km (hal. 119). Tidak ada interval ganti atau batas keausan tertulis. Pekerjaan teknikal, kerjakan di AHASS. Untuk pemakaian berat, minta dicek lebih sering (saran, bukan dari buku)."
-  },
-  {
-   "id": "udara",
-   "nama": "Saringan udara (ganti)",
-   "interval": 18000,
-   "bln": 18,
-   "catatan": "Diganti tiap 18.000 km (hal. 118). Servis lebih sering jika sering melewati area sangat basah atau berdebu."
-  },
-  {
-   "id": "kasa",
-   "nama": "Saringan kasa oli mesin (bersihkan)",
-   "interval": 12000,
-   "bln": 12,
-   "catatan": "Dibersihkan tiap 12.000 km (hal. 118)."
-  },
-  {
-   "id": "rem",
-   "nama": "Minyak rem (ganti)",
-   "interval": 24000,
-   "bln": 24,
-   "catatan": "Diganti tiap 24.000 km atau 2 tahun, diperiksa tiap 6.000 km (hal. 119). Gunakan DOT 3 atau DOT 4."
-  },
-  {
-   "id": "coolant",
-   "nama": "Cairan pendingin radiator (ganti)",
-   "interval": 36000,
-   "bln": 36,
-   "catatan": "Diganti di 36.000 km atau 3 tahun (hal. 118). Gunakan Honda Pre-Mix Coolant."
-  }
- ],
- "indikator": [
-  {
-   "id": "mil",
-   "nama": "Lampu MIL PGM-FI menyala saat mesin hidup",
-   "tingkat": "bad",
-   "arti": "Kemungkinan ada masalah serius pada sistem PGM-FI. Menyala sesaat saat kunci On adalah normal.",
-   "tindakan": "Kurangi kecepatan dan periksakan ke AHASS sesegera mungkin.",
-   "hal": "147, 67"
-  },
-  {
-   "id": "batt",
-   "nama": "Indikator pengisian baterai menyala saat berkendara",
-   "tingkat": "warn",
-   "arti": "Voltase baterai rendah atau performa baterai menurun.",
-   "tindakan": "Periksakan ke AHASS. Indikator bisa tidak menyala jika baterai terlalu lemah.",
-   "hal": "147"
-  },
-  {
-   "id": "temp",
-   "nama": "Suhu cairan pendingin tinggi (indikator menyala, segmen H berkedip)",
-   "tingkat": "bad",
-   "arti": "Mesin overheating. Akselerasi biasanya menjadi lamban.",
-   "tindakan": "Menepi, matikan mesin, biarkan dingin. Cek kebocoran selang radiator dan tinggi cairan di tangki penyimpanan. Jika ada kebocoran, jangan hidupkan mesin. Jangan buka tutup radiator saat panas.",
-   "hal": "146, 136"
-  },
-  {
-   "id": "abs",
-   "nama": "Indikator ABS menyala/berkedip saat berkendara, atau tidak mati di atas 10 km/jam",
-   "tingkat": "warn",
-   "arti": "Kemungkinan ada masalah serius pada ABS. Rem tetap bekerja normal tetapi tanpa fungsi anti-lock.",
-   "tindakan": "Kurangi kecepatan dan periksakan ke AHASS. Jika berkedip karena roda belakang diputar saat terangkat, putar kunci Off lalu On lagi.",
-   "hal": "148"
-  },
-  {
-   "id": "tc",
-   "nama": "Indikator Torque Control menyala terus atau tidak mati di atas 3 km/jam",
-   "tingkat": "warn",
-   "arti": "Kemungkinan ada masalah pada Torque Control. Motor tetap bisa dikendarai tanpa fungsi ini.",
-   "tindakan": "Kurangi kecepatan dan periksakan ke AHASS. Jika menyala saat sistem bekerja, tutup gas tangan sepenuhnya.",
-   "hal": "149"
-  },
-  {
-   "id": "sk5",
-   "nama": "Indikator Honda SMART Key berkedip 5 kali saat kunci diputar On",
-   "tingkat": "warn",
-   "arti": "Baterai Honda SMART Key lemah.",
-   "tindakan": "Ganti baterai CR2032/CR2032H sesegera mungkin.",
-   "hal": "141, 150"
-  },
-  {
-   "id": "sk",
-   "nama": "Indikator Honda SMART Key berkedip terus saat posisi On",
-   "tingkat": "warn",
-   "arti": "Komunikasi antara motor dan Honda SMART Key terputus (gangguan sinyal atau kunci tertinggal).",
-   "tindakan": "Pastikan kunci ada di dekat motor. Untuk menghentikan kedipan, tekan dan tahan kunci kontak lebih dari 2 detik.",
-   "hal": "150"
-  },
-  {
-   "id": "is1",
-   "nama": "Indikator Idling Stop tidak menyala",
-   "tingkat": "info",
-   "arti": "Idling Stop belum siap bekerja.",
-   "tindakan": "Periksa: sakelar di posisi Idling Stop, mesin sudah panas, motor pernah melaju di atas 10 km/jam, MIL tidak menyala, baterai tidak lemah.",
-   "hal": "153"
-  },
-  {
-   "id": "is2",
-   "nama": "Mesin tidak mati oleh Idling Stop padahal indikator menyala",
-   "tingkat": "info",
-   "arti": "Motor belum benar-benar berhenti atau gas tangan belum tertutup penuh.",
-   "tindakan": "Hentikan motor sepenuhnya (0 km/jam) dan tutup gas tangan penuh.",
-   "hal": "154"
-  },
-  {
-   "id": "is3",
-   "nama": "Mesin tidak hidup lagi saat gas dibuka (setelah Idling Stop)",
-   "tingkat": "info",
-   "arti": "Standar samping diturunkan, sakelar dipindah ke Idling, atau baterai lemah.",
-   "tindakan": "Hidupkan dengan tombol start sesuai prosedur normal. Jika baterai lemah, ke AHASS.",
-   "hal": "155"
-  },
-  {
-   "id": "fuel",
-   "nama": "Segmen bahan bakar 1 (E) berkedip",
-   "tingkat": "warn",
-   "arti": "Sisa bahan bakar sekitar 1,46 L.",
-   "tindakan": "Segera isi bensin tanpa timbal RON 90 atau lebih tinggi. Kehabisan bensin bisa merusak catalytic converter.",
-   "hal": "22"
-  },
-  {
-   "id": "mfuel",
-   "nama": "Tampilan meter bahan bakar error",
-   "tingkat": "warn",
-   "arti": "Ada error pada sistem bahan bakar.",
-   "tindakan": "Kunjungi AHASS sesegera mungkin.",
-   "hal": "151"
-  },
-  {
-   "id": "mtemp",
-   "nama": "Seluruh segmen meter suhu berkedip",
-   "tingkat": "warn",
-   "arti": "Ada error pada sistem pendingin.",
-   "tindakan": "Kunjungi AHASS sesegera mungkin.",
-   "hal": "152"
-  }
- ],
- "servis": {
-  "kolom": [
-   1000,
-   6000,
-   12000,
-   18000,
-   24000,
-   30000,
-   36000
-  ],
-  "item": [
-   [
-    "Oli mesin",
-    "GGGGGGG"
-   ],
-   [
-    "Oli final drive",
-    "--G-G-G"
-   ],
-   [
-    "Busi",
-    "-PGPGPG"
-   ],
-   [
-    "Saringan udara",
-    "---G--G"
-   ],
-   [
-    "Saringan kasa oli mesin",
-    "--B-B-B"
-   ],
-   [
-    "Pernapasan bak mesin",
-    "-BBBBBB"
-   ],
-   [
-    "Minyak rem",
-    "-PPPGPP"
-   ],
-   [
-    "Cairan pendingin radiator",
-    "--P-P-G"
-   ],
-   [
-    "Drive belt",
-    "--P-G-P"
-   ],
-   [
-    "Saluran bahan bakar",
-    "-PPPPPP"
-   ],
-   [
-    "Cara kerja gas tangan",
-    "-PPPPPP"
-   ],
-   [
-    "Jarak renggang klep",
-    "-PPPPPP"
-   ],
-   [
-    "Putaran stasioner mesin",
-    "-PPPPPP"
-   ],
-   [
-    "Sistem pendingin",
-    "--P-P-P"
-   ],
-   [
-    "Baterai",
-    "-PPPPPP"
-   ],
-   [
-    "Keausan kampas rem",
-    "-PPPPPP"
-   ],
-   [
-    "Sistem rem",
-    "PPPPPPP"
-   ],
-   [
-    "Arah sinar lampu depan",
-    "-PPPPPP"
-   ],
-   [
-    "Keausan kampas kopling",
-    "--P-P-P"
-   ],
-   [
-    "Standar samping",
-    "-PPPPPP"
-   ],
-   [
-    "Suspensi",
-    "-PPPPPP"
-   ],
-   [
-    "Mur, baut, pengencang",
-    "P-P-P-P"
-   ],
-   [
-    "Roda/ban",
-    "-PPPPPP"
-   ],
-   [
-    "Bantalan kepala kemudi",
-    "--P-P-P"
-   ]
-  ]
- },
- "panduan": [
-  {
-   "judul": "Odometer: bisa diatur atau tidak?",
-   "hal": "27, 172",
-   "isi": "Odometer [TOTAL] hanya menampilkan total jarak. Buku tidak menyediakan menu untuk mengubahnya. Yang bisa diatur: tripmeter, pengingat servis, pengingat oli, serta jam dan tanggal. Jika tampil ------, bawa ke AHASS. Tampilan berhenti di 999.999."
-  },
-  {
-   "judul": "Masuk ke mode pengaturan",
-   "hal": "33–41",
-   "langkah": [
-    "Berhenti di tempat aman, putar kunci kontak ke On. Mode pengaturan dilarang dipakai saat berkendara.",
-    "Di tampilan awal, pilih General menu di area yang dapat dipilih memakai sakelar sel (stang kiri).",
-    "Pilih Mode pengaturan, lalu tekan untuk masuk.",
-    "Menu utama: FUNCTION, DISPLAY, GENERAL, SERVICE. Pilih dengan tombol panah, buka dengan tombol konfirmasi.",
-    "Kembali ke tampilan awal: tekan tombol kembali berulang, atau putar kunci Off lalu On."
-   ],
-   "catatan": "Ikon tombol sakelar sel tidak terbaca di teks buku. Cocokkan dengan gambar di hal. 33–37."
-  },
-  {
-   "judul": "Reset tripmeter A/B",
-   "hal": "34–37",
-   "langkah": [
-    "Pilih General menu, lalu Mode TRIP RESET.",
-    "Pilih A atau B dengan tombol panah.",
-    "Tekan dan tahan tombol konfirmasi."
-   ],
-   "catatan": "Trip A ikut reset otomatis setelah isi bensin dan jalan 0,1 km. Fitur ini bisa dimatikan di FUNCTION > TRIP A AUTO RESET. Tripmeter kembali ke 0.0 setelah 9.999,9."
-  },
-  {
-   "judul": "Atur pengingat servis berkala",
-   "hal": "55–57",
-   "langkah": [
-    "Masuk mode pengaturan > SERVICE > MAINTENANCE > PERIODIC MAINTENANCE.",
-    "Pilih jarak, bulan, atau tahun dengan tombol panah.",
-    "Ubah nilainya. Tahan tombol saat mengatur jarak: naik per 1.000 km.",
-    "Kembali ke tampilan awal untuk menyelesaikan."
-   ],
-   "catatan": "Rentang jarak 100–12.000 km, bulan JAN–DEC, tahun 2020–2099. Pop-up muncul 500 km sebelum jadwal atau sebulan sebelum bulan yang diatur. Jika jarak dan tanggal dibiarkan di pengaturan awal (------), pop-up tidak tampil. Tampilan bisa bernilai minus, jadi angka jarak tampaknya sisa jarak ke servis."
-  },
-  {
-   "judul": "Atur pengingat ganti oli",
-   "hal": "58–60",
-   "langkah": [
-    "Masuk mode pengaturan > SERVICE > MAINTENANCE > OIL CHANGE.",
-    "Pilih jarak, bulan, atau tahun, lalu ubah nilainya (tahan tombol: naik per 1.000 km).",
-    "Kembali ke tampilan awal untuk menyelesaikan."
-   ],
-   "catatan": "Rentang jarak 100–6.000 km. Pop-up muncul 100 km sebelum jadwal. Saran: setelah ganti oli, atur 2.000 km untuk pemakaian berat. Standar buku 6.000 km."
-  },
-  {
-   "judul": "Atur jam dan tanggal",
-   "hal": "50",
-   "langkah": [
-    "Masuk mode pengaturan > GENERAL > DATE & TIME.",
-    "Pilih Day, Month, Year, Hour, Minute, 24h/12h, atau AM/PM dengan tombol panah.",
-    "Ubah nilainya, lalu kembali ke tampilan awal."
-   ],
-   "catatan": "Cek ulang jam setelah baterai motor dicopot (hal. 130)."
-  },
-  {
-   "judul": "Pairing smartphone ke Honda RoadSync",
-   "hal": "92–96, 163",
-   "langkah": [
-    "Pasang aplikasi khusus Honda RoadSync di smartphone lebih dulu.",
-    "Berhenti di tempat aman. Masuk GENERAL > BLUETOOTH PAIRING RESET.",
-    "Tekan dan tahan tombol konfirmasi untuk memilih YES. Layar menampilkan PROCEEDING.",
-    "Dalam sekitar 2 menit, lakukan pairing lewat aplikasi (jarak maksimal 1 m). Berhasil jika tampil FINISHED."
-   ],
-   "catatan": "Hanya 1 smartphone sekaligus. Jika gagal, hapus data pairing motor di pengaturan Bluetooth ponsel lalu ulangi. Sambungan putus sebentar saat mesin dinyalakan itu normal."
-  },
-  {
-   "judul": "Buka kunci kontak dengan nomor ID (Smart Key hilang/rusak)",
-   "hal": "159–161",
-   "langkah": [
-    "Siapkan tag ID dan lihat nomor ID-nya.",
-    "Tekan dan tahan kunci kontak lebih dari 4 detik sampai lampu ring dan indikator Smart Key berkedip.",
-    "Tekan kunci kontak sekali saat masih berkedip. Lampu menyala tetap: mode input ID aktif.",
-    "Mulai dari digit kiri: saat lampu menyala, tekan kunci kontak sebanyak angkanya dalam 5 detik. Untuk 0, jangan ditekan.",
-    "Lampu mati lalu menyala lagi berarti digit tersimpan. Lanjut ke digit berikutnya.",
-    "Setelah digit terakhir, kunci terbuka. Putar ke On dalam 6 menit."
-   ],
-   "catatan": "Salah input: tahan kunci kontak sampai lampu mati, lalu ulangi. Jika lampu tidak menyala biru, baterai motor mungkin lemah. Simpan tag ID terpisah dari kunci."
-  },
-  {
-   "judul": "Buka jok dalam kondisi darurat",
-   "hal": "158",
-   "langkah": [
-    "Lepaskan penutup depan (tarik ke belakang sambil menekan sisinya).",
-    "Tepatkan tonjolan kunci darurat dengan celah pembuka jok darurat, putar berlawanan arah jarum jam.",
-    "Buka jok, lalu putar kunci darurat searah jarum jam."
-   ]
-  }
- ],
- "info": [
-  {
-   "judul": "500 km pertama",
-   "hal": "12",
-   "isi": "Hindari gas penuh, akselerasi sangat cepat, dan pengereman mendadak. Berkendara biasa saja."
-  },
-  {
-   "judul": "Syarat garansi tetap berlaku",
-   "hal": "Garansi 2–4",
-   "isi": "Klaim hanya di AHASS dengan buku yang utuh dan terisi (tanggal, KM, stempel, tanda tangan tiap servis). Garansi gugur jika servis di luar AHASS, modifikasi atau suku cadang non-Honda, balap, tabrakan, atau bensin dan oli tidak sesuai anjuran. Mesin 3 th/36.000 km, umum 1 th/12.000 km, PGM-FI 5 th/60.000 km, rangka 5 th. Meter RoadSync, unit Bluetooth, dan Smart Key termasuk part kelistrikan dengan extended warranty (tanyakan durasinya)."
-  },
-  {
-   "judul": "Kupon servis gratis",
-   "hal": "Garansi 4",
-   "isi": "KPB 1 gratis jasa dan oli, KPB 2–3 gratis jasa. Kupon hanya berlaku dalam batas KM atau bulan, mana yang tercapai lebih dulu. Keluhan layanan: 1-500-989 atau customercare@astra-honda.com."
-  },
-  {
-   "judul": "Honda SMART Key",
-   "hal": "73–76, 170",
-   "isi": "Siapa pun yang membawa kunci dalam jangkauan (sekitar 2 m) bisa menyalakan motor, walau di balik tembok. Jangan simpan di bagasi. Jika Anda jauh tetapi kunci masih dalam jangkauan, nonaktifkan lewat tombol ON/OFF (LED merah). Baterai CR2032 biasanya tahan sekitar 2 tahun. Jauhkan dari ponsel, magnet, dan air."
-  },
-  {
-   "judul": "Alarm dan answer back",
-   "hal": "80–91",
-   "isi": "Saat parkir, tekan tombol alarm di Smart Key untuk mengaktifkan alarm. Fitur berhenti bekerja jika kunci kontak dibiarkan Off/Lock lebih dari 10 hari (putar ke On sekali untuk reset). Mode senyap sementara: tahan tombol alarm sekitar 2 detik."
-  },
-  {
-   "judul": "Idling Stop",
-   "hal": "97–99, 153–155",
-   "isi": "Siap bekerja jika standar samping naik, mesin panas, dan motor pernah melaju di atas 10 km/jam. Jangan tinggalkan motor saat indikator berkedip karena mesin bisa hidup tiba-tiba saat gas dibuka. Baterai lemah: pindahkan sakelar ke Idling."
-  },
-  {
-   "judul": "Torque Control",
-   "hal": "15, 100",
-   "isi": "Aktif otomatis tiap kunci kontak On. Matikan hanya saat motor berhenti dengan menahan sakelarnya. Tidak bekerja saat deselerasi, jadi jangan menutup gas tiba-tiba di jalan licin."
-  },
-  {
-   "judul": "ABS dan pengereman",
-   "hal": "12–13",
-   "isi": "ABS hanya di roda depan, tidak aktif di bawah 10 km/jam, dan tidak memperpendek jarak pengereman. Pakai rem depan dan belakang bersamaan. Jaga jarak minimal 3 detik dari kendaraan di depan."
-  },
-  {
-   "judul": "Batas beban",
-   "hal": "17, 111–114, 185",
-   "isi": "Bagasi depan 1 kg, kotak bagasi 10 kg, carrier belakang 5 kg. Total pengendara, penumpang, dan barang maksimal 150 kg (tipe IN). Jangan berkendara dengan helm tergantung di gantungan helm."
-  },
-  {
-   "judul": "Bensin",
-   "hal": "106–107, 183",
-   "isi": "Bensin tanpa timbal RON 90 atau lebih (tipe IN), etanol maksimal 10%. Isi tidak melewati tepi bawah leher tangki. Matikan mesin dan jauhkan api."
-  },
-  {
-   "judul": "Menghidupkan mesin",
-   "hal": "101–103, 145",
-   "isi": "Standar samping harus naik dan rem belakang ditarik. Sulit hidup: buka gas sekitar 3 mm lalu tekan start. Masih gagal: putar gas penuh dan tekan start 5 detik (mesin tidak akan hidup), lepas gas, lalu ulangi prosedur normal. Jika gagal, tunggu 10 detik sebelum mencoba lagi."
-  },
-  {
-   "judul": "Baterai dan kelistrikan",
-   "hal": "121–123, 130, 165",
-   "isi": "Baterai bebas perawatan, jangan lepas strip tutupnya. Isi dengan charger motor setelah baterai dilepas, bukan charger mobil. Jump start dari aki mobil tidak dianjurkan. Saat memasang, sambung terminal positif dulu. Baterai dicopot menonaktifkan alarm. Aksesori listrik non-Honda bisa menguras baterai."
-  },
-  {
-   "judul": "Ban",
-   "hal": "126–128, 162",
-   "isi": "Hanya ban tubeless, jangan pasang ban dalam. Cek tekanan saat ban dingin minimal sebulan sekali. Ganti ban saat tanda TWI terlihat. Ban bocor: kit penambal darurat, maksimal 50 km/jam, lalu ganti di AHASS."
-  },
-  {
-   "judul": "Mencuci dan menderek",
-   "hal": "176, 180",
-   "isi": "Jangan pakai semprotan air bertekanan tinggi. Jangan arahkan air ke knalpot, saringan udara, bawah jok, atau lampu depan. Keringkan rem dengan pengereman pelan. Jangan wax permukaan matte. Jangan derek dengan roda menyentuh jalan; angkut dengan truk khusus motor."
-  },
-  {
-   "judul": "Kampas kopling",
-   "hal": "105, 119, Garansi 3",
-   "isi": "Buku menjadwalkan pemeriksaan keausan tiap 12.000 km (tingkat teknikal, di AHASS), tanpa interval ganti atau batas aus. Kampas kopling, belt drive, dan roller weight termasuk part habis pakai yang tidak ditanggung garansi. Jangan menahan motor di tanjakan dengan gas tangan karena bisa merusak kopling. Istilah 'kampas ganda' tidak ada di buku."
-  }
- ],
- "spek": [
-  [
-   "Kapasitas tangki",
-   "8,1 L"
-  ],
-  [
-   "Bensin",
-   "Tanpa timbal, RON 90+ (tipe IN)"
-  ],
-  [
-   "Oli mesin",
-   "SAE 10W-30, JASO MB"
-  ],
-  [
-   "Oli setelah ganti",
-   "0,8 L"
-  ],
-  [
-   "Oli setelah ganti + bersihkan saringan",
-   "0,85 L"
-  ],
-  [
-   "Oli transmisi setelah ganti",
-   "0,12 L"
-  ],
-  [
-   "Busi",
-   "NGK LMAR8L-9, celah 0,8–0,9 mm"
-  ],
-  [
-   "Putaran stasioner",
-   "1.700 ± 100 rpm"
-  ],
-  [
-   "Ban depan / belakang",
-   "110/70-14 · 130/70-13 (tubeless)"
-  ],
-  [
-   "Tekanan ban, 1 orang",
-   "Depan 200 · Belakang 225 kPa"
-  ],
-  [
-   "Tekanan ban, 2 orang",
-   "Depan 200 · Belakang 250 kPa"
-  ],
-  [
-   "Minyak rem",
-   "DOT 3 atau DOT 4"
-  ],
-  [
-   "Cairan pendingin",
-   "Honda Pre-Mix Coolant, 0,50 L"
-  ],
-  [
-   "Baterai",
-   "YTZ6V / GTZ6V 12V-5,0 Ah"
-  ]
- ]
-}
-</script>
+    <div class="storage-info" id="storageInfo"></div>
+</div>
 
 <script>
-(function(){
-  "use strict";
-  var $ = function(id){ return document.getElementById(id); };
-  var DB = null;
-
-  try { DB = JSON.parse($("dataApp").textContent); }
-  catch(e){ document.body.insertAdjacentHTML("afterbegin","<p class='err'>Data aplikasi gagal dibaca. Periksa blok JSON.</p>"); return; }
-
-  var fmt = function(n){ return Number(n).toLocaleString("id-ID"); };
-
-  function readNum(id){
-    var raw = $(id).value.trim();
-    if (raw === "") return NaN;
-    var n = Number(raw);
-    return isFinite(n) ? n : NaN;
-  }
-
-  function show(boxId, level, title, lines){
-    var box = $(boxId);
-    box.className = "res" + (level ? " " + level : "");
-    box.textContent = "";
-    var t = document.createElement("strong");
-    t.textContent = title;
-    box.appendChild(t);
-    lines.forEach(function(l){
-      var p = document.createElement("p");
-      p.textContent = l;
-      box.appendChild(p);
-    });
-    box.style.display = "block";
-  }
-
-  function monthsBetween(from, to){
-    return (to - from) / (1000*60*60*24*30.4375);
-  }
-
-  function addMonths(d, m){
-    var r = new Date(d.getTime());
-    var day = r.getDate();
-    r.setMonth(r.getMonth() + m);
-    if (r.getDate() !== day) r.setDate(0);
-    return r;
-  }
-
-  // ---------- KPB ----------
-  var selLast = $("kpbLast");
-  var o0 = document.createElement("option");
-  o0.value = "0"; o0.textContent = "Belum pernah servis";
-  selLast.appendChild(o0);
-  DB.kpb.forEach(function(k){
-    var o = document.createElement("option");
-    o.value = String(k.n); o.textContent = "KPB " + k.n + " sudah dilakukan";
-    selLast.appendChild(o);
-  });
-  $("kpbTgl").max = new Date().toISOString().slice(0,10);
-
-  $("btnKpb").addEventListener("click", function(){
-    var odo = readNum("kpbOdo");
-    var tglStr = $("kpbTgl").value;
-    var last = parseInt(selLast.value, 10);
-
-    if (isNaN(odo) || odo < 0) return show("resKpb","bad","Odometer belum benar",["Isi odometer dengan angka 0 atau lebih."]);
-    if (!tglStr) return show("resKpb","bad","Tanggal belum diisi",["Isi tanggal pembelian motor."]);
-    var tgl = new Date(tglStr + "T00:00:00");
-    var now = new Date();
-    if (isNaN(tgl.getTime()) || tgl > now) return show("resKpb","bad","Tanggal tidak valid",["Tanggal pembelian tidak boleh di masa depan."]);
-    if (last >= DB.kpb.length) return show("resKpb","ok","Semua KPB selesai",["KPB 1–10 sudah dilakukan. Lanjutkan servis sesuai jadwal berkala di buku."]);
-
-    var next = DB.kpb[last];
-    var sisaKm = next.km - odo;
-    var umur = monthsBetween(tgl, now);
-    var sisaBln = next.bln - umur;
-    var batas = addMonths(tgl, next.bln).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-
-    var lines = [
-      "Batas KM: " + fmt(next.km) + " km (sisa " + fmt(Math.max(sisaKm,0)) + " km)",
-      "Batas waktu: " + next.bln + " bulan, sekitar " + batas,
-      "Keterangan: " + next.ket
-    ];
-    if (sisaKm < 0 || sisaBln < 0){
-      var tambah = next.n <= 3 ? " Kupon gratis hanya berlaku dalam batas KM/bulan, segera tanyakan ke AHASS." : "";
-      show("resKpb","bad","KPB " + next.n + " sudah lewat batas",lines.concat([tambah.trim()]).filter(Boolean));
-    } else if (sisaKm <= 500 || sisaBln <= 0.5){
-      show("resKpb","warn","KPB " + next.n + " segera jatuh tempo",lines);
-    } else {
-      show("resKpb","ok","KPB " + next.n + " masih aman",lines);
-    }
-  });
-
-  // ---------- Part ----------
-  var partSel = $("partSel");
-  DB.parts.forEach(function(p){
-    var o = document.createElement("option");
-    o.value = p.id; o.textContent = p.nama;
-    partSel.appendChild(o);
-  });
-  function currentPart(){
-    return DB.parts.filter(function(p){ return p.id === partSel.value; })[0] || DB.parts[0];
-  }
-  function syncPart(){
-    var p = currentPart();
-    $("partInt").value = p.interval;
-    $("partNote").textContent = p.catatan;
-    $("resPart").style.display = "none";
-    afterSync();
-  }
-  partSel.addEventListener("change", syncPart);
-  syncPart();
-
-  $("btnPart").addEventListener("click", function(){
-    var interval = readNum("partInt");
-    var last = readNum("partLast");
-    var odo = readNum("partOdo");
-    if (isNaN(interval) || interval <= 0) return show("resPart","bad","Interval belum benar",["Isi interval dengan angka lebih dari 0."]);
-    if (isNaN(last) || last < 0) return show("resPart","bad","Odometer terakhir ganti belum diisi",["Isi dengan angka 0 atau lebih."]);
-    if (isNaN(odo) || odo < 0) return show("resPart","bad","Odometer saat ini belum diisi",["Isi dengan angka 0 atau lebih."]);
-    if (odo < last) return show("resPart","bad","Angka tidak masuk akal",["Odometer saat ini (" + fmt(odo) + ") lebih kecil dari odometer saat penggantian (" + fmt(last) + ")."]);
-
-    var p = currentPart();
-    var jalan = odo - last;
-    var sisa = interval - jalan;
-    var lines = ["KM: sisa " + fmt(Math.max(sisa,0)) + " km (terpakai " + fmt(jalan) + " dari " + fmt(interval) + " km)."];
-    var level = sisa <= 0 ? "bad" : (sisa <= 500 ? "warn" : "ok");
-    var tglStr = $("partTgl").value;
-    if (tglStr && p.bln){
-      var tg = new Date(tglStr + "T00:00:00");
-      var now = new Date();
-      if (isNaN(tg.getTime()) || tg > now) return show("resPart","bad","Tanggal tidak valid",["Tanggal terakhir diganti tidak boleh di masa depan."]);
-      var sisaBln = p.bln - monthsBetween(tg, now);
-      var batas = addMonths(tg, p.bln).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-      lines.push("Waktu: batas " + p.bln + " bulan, sekitar " + batas + ".");
-      if (sisaBln < 0) level = "bad";
-      else if (sisaBln <= 0.5 && level === "ok") level = "warn";
-    }
-    var judul = level === "bad" ? ": lewat batas" : (level === "warn" ? ": segera servis" : ": masih aman");
-    lines.push("Batas yang tercapai lebih dulu (KM atau waktu) yang berlaku.");
-    show("resPart", level, p.nama + judul, lines);
-  });
-
-  // ---------- Indikator ----------
-  var indSel = $("indSel");
-  DB.indikator.forEach(function(d){
-    var o = document.createElement("option");
-    o.value = d.id; o.textContent = d.nama;
-    indSel.appendChild(o);
-  });
-  $("btnInd").addEventListener("click", function(){
-    var d = DB.indikator.filter(function(x){ return x.id === indSel.value; })[0];
-    if (!d) return show("resInd","bad","Kondisi tidak ditemukan",["Pilih salah satu kondisi dari daftar."]);
-    show("resInd", d.tingkat === "info" ? "" : d.tingkat, d.nama, [
-      "Arti: " + d.arti,
-      "Tindakan: " + d.tindakan,
-      "Sumber: buku pedoman hal. " + d.hal
-    ]);
-  });
-
-  // ---------- Jadwal tiap servis ----------
-  var selSv = $("svSel");
-  DB.servis.kolom.forEach(function(k,i){
-    var o = document.createElement("option");
-    o.value = String(i);
-    o.textContent = "KPB " + (i+1) + " · " + fmt(k) + " km / " + DB.kpb[i].bln + " bulan";
-    selSv.appendChild(o);
-  });
-  var NAMA_SV = {G:"Ganti", B:"Bersihkan", P:"Periksa"};
-  function renderSv(){
-    var i = parseInt(selSv.value,10) || 0, box = $("svOut");
-    box.textContent = "";
-    ["G","B","P"].forEach(function(c){
-      var arr = DB.servis.item.filter(function(x){ return x[1].charAt(i) === c; }).map(function(x){ return x[0]; });
-      if (!arr.length) return;
-      var h = document.createElement("strong");
-      h.textContent = NAMA_SV[c] + " (" + arr.length + ")";
-      var p = document.createElement("p");
-      p.textContent = arr.join(", ");
-      box.appendChild(h); box.appendChild(p);
-    });
-    box.className = "res"; box.style.display = "block";
-  }
-  selSv.addEventListener("change", renderSv);
-  renderSv();
-
-  // ---------- Panduan dan info ----------
-  function accordion(id, list){
-    var c = $(id);
-    list.forEach(function(it){
-      var d = document.createElement("details"); d.className = "acc";
-      var s = document.createElement("summary");
-      s.textContent = it.judul + " (hal. " + it.hal + ")";
-      d.appendChild(s);
-      if (it.langkah){
-        var ol = document.createElement("ol");
-        it.langkah.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
-        d.appendChild(ol);
-      }
-      [["isi",""],["catatan","pg"]].forEach(function(f){
-        if (!it[f[0]]) return;
-        var p = document.createElement("p"); p.className = f[1]; p.textContent = it[f[0]]; d.appendChild(p);
-      });
-      c.appendChild(d);
-    });
-  }
-  accordion("panduanList", DB.panduan);
-  accordion("infoList", DB.info);
-
-  // ---------- Spesifikasi ----------
-  var tbl = $("specTbl");
-  DB.spek.forEach(function(r){
-    var tr = document.createElement("tr");
-    r.forEach(function(c){
-      var td = document.createElement("td");
-      td.textContent = c;
-      tr.appendChild(td);
-    });
-    tbl.appendChild(tr);
-  });
-
-  // ---------- Data tersimpan, riwayat, status, pengingat ----------
-  var KEY = "pcx160_roadsync_v1", DAY = 864e5, RE = /^\d{4}-\d\d-\d\d$/;
-  var S = {odo:[], riw:[], f:{}, kmHari:160};
-  function clean(a){
-    return a.filter(function(r){ return r && isFinite(r.km) && RE.test(r.tgl); }).map(function(r){
-      var o = {km:Number(r.km), tgl:r.tgl};
-      if (typeof r.part === "string") o.part = r.part;
-      if (isFinite(r.biaya)) o.biaya = Number(r.biaya);
-      return o;
-    });
-  }
-  function load(o){
-    S.odo = clean(Array.isArray(o.odo) ? o.odo : []).sort(function(a,b){ return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.km - b.km; });
-    S.riw = clean(Array.isArray(o.riw) ? o.riw : []).filter(function(r){ return r.part; });
-    S.f = o.f && typeof o.f === "object" ? o.f : {};
-    S.kmHari = o.kmHari > 0 ? Number(o.kmHari) : 160;
-  }
-  try { var raw = localStorage.getItem(KEY); if (raw) load(JSON.parse(raw) || {}); } catch(e){}
-  function save(){
-    try { localStorage.setItem(KEY, JSON.stringify(S)); $("stNote").textContent = ""; }
-    catch(e){ $("stNote").textContent = "Penyimpanan browser tidak tersedia. Data hilang saat halaman ditutup."; }
-  }
-  function today0(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
-  function iso(d){ var m = d.getMonth()+1, x = d.getDate(); return d.getFullYear() + "-" + (m<10?"0":"") + m + "-" + (x<10?"0":"") + x; }
-  function toDate(t){ return new Date(t + "T00:00:00"); }
-  function tf(d){ return d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); }
-  function short(n){ return n.replace(/ \(.*\)$/, ""); }
-  function curOdo(){ return S.odo.length ? S.odo[S.odo.length-1].km : NaN; }
-  function partName(id){
-    var m = /^kpb(\d+)$/.exec(id);
-    if (m) return "KPB " + m[1];
-    var p = DB.parts.filter(function(x){ return x.id === id; })[0];
-    return p ? short(p.nama) : id;
-  }
-  function perDay(){
-    var a = S.odo, n = a.length;
-    if (n >= 2){
-      var last = a[n-1], first = a[0], lim = toDate(last.tgl).getTime() - 30*DAY;
-      for (var i = 0; i < n; i++){ if (toDate(a[i].tgl).getTime() >= lim){ first = a[i]; break; } }
-      var days = (toDate(last.tgl) - toDate(first.tgl)) / DAY;
-      if (days >= 1 && last.km > first.km) return {v:(last.km - first.km) / days, auto:true};
-    }
-    return {v:S.kmHari, auto:false};
-  }
-  function addOdo(km, tgl){
-    var n = S.odo.length;
-    if (n){
-      var l = S.odo[n-1];
-      if (km < l.km) return "Odometer lebih kecil dari catatan terakhir (" + fmt(l.km) + " km).";
-      if (tgl < l.tgl) return "Tanggal lebih lama dari catatan odometer terakhir.";
-      if (km === l.km && tgl === l.tgl) return "";
-    }
-    S.odo.push({km:km, tgl:tgl});
-    if (S.odo.length > 120) S.odo.shift();
-    return "";
-  }
-  function lastOf(id){
-    var best = null;
-    S.riw.forEach(function(r){
-      if (r.part === id && (!best || r.km > best.km || (r.km === best.km && r.tgl > best.tgl))) best = r;
-    });
-    return best;
-  }
-
-  function statusList(){
-    var out = [], o = curOdo(), t = today0(), pd = perDay().v;
-    if (isNaN(o)) return out;
-    function item(id, nama, sisaKm, tgl, bln, extra){
-      var est = sisaKm <= 0 ? t : new Date(t.getTime() + Math.round(sisaKm / pd) * DAY);
-      if (tgl && bln){ var eb = addMonths(toDate(tgl), bln); if (eb < est) est = eb; }
-      if (est < t) est = t;
-      var d = (est - t) / DAY;
-      var L = (sisaKm <= 0 || d <= 0) ? "bad" : ((sisaKm <= 500 || d <= 7) ? "warn" : "ok");
-      var teks = nama + (L === "bad" ? ": lewat batas" : ": sisa " + fmt(sisaKm) + " km, sekitar " + Math.round(d) + " hari lagi (" + tf(est) + ")");
-      if (L === "bad" && extra) teks += " " + extra;
-      out.push({id:id, n:nama, level:L, est:est, teks:teks});
-    }
-    DB.parts.forEach(function(p){
-      var r = lastOf(p.id);
-      if (r) item(p.id, short(p.nama), p.interval - (o - r.km), r.tgl, p.bln);
-    });
-    var tgl = S.f.kpbTgl, last = parseInt(S.f.kpbLast || "0", 10);
-    if (tgl && last < DB.kpb.length){
-      var nx = DB.kpb[last];
-      item("kpb" + nx.n, "KPB " + nx.n, nx.km - o, tgl, nx.bln, nx.n <= 3 ? "(kupon gratis bisa hangus)" : "");
-    }
-    return out;
-  }
-
-  function banner(){
-    if (isNaN(curOdo())) return show("banner","","Isi odometer hari ini",["Masukkan angka odometer lalu tekan Simpan odometer. Status dihitung setelah itu."]);
-    var L = statusList();
-    var bad = L.filter(function(x){ return x.level === "bad"; });
-    var warn = L.filter(function(x){ return x.level === "warn"; });
-    var ok = L.filter(function(x){ return x.level === "ok"; });
-    var lines = bad.concat(warn).map(function(x){ return x.teks; });
-    if (ok.length) lines.push("Aman: " + ok.map(function(x){ return x.n; }).join(", ") + ".");
-    var none = DB.parts.filter(function(p){ return !lastOf(p.id); }).map(function(p){ return short(p.nama); });
-    if (none.length) lines.push("Belum dicatat di riwayat: " + none.join(", ") + ".");
-    var n = bad.length + warn.length;
-    show("banner", bad.length ? "bad" : (warn.length ? "warn" : (L.length ? "ok" : "")),
-      n ? n + " item perlu perhatian" : (L.length ? "Semua yang tercatat masih aman" : "Belum ada riwayat servis"), lines);
-  }
-
-  function odoInfo(){
-    var o = curOdo(), p = perDay();
-    $("odoInfo").textContent = isNaN(o) ? "Belum ada catatan odometer." :
-      "Terakhir: " + fmt(o) + " km (" + tf(toDate(S.odo[S.odo.length-1].tgl)) + "). Rata-rata sekitar " + fmt(Math.round(p.v)) + " km/hari " +
-      (p.auto ? "(dari catatan odometer)." : "(perkiraan manual).");
-    if (!isNaN(o)){ $("kpbOdo").value = o; if (!$("rhKm").value) $("rhKm").value = o; }
-  }
-  function syncKpb(){
-    var mx = 0;
-    S.riw.forEach(function(r){ var m = /^kpb(\d+)$/.exec(r.part); if (m) mx = Math.max(mx, parseInt(m[1],10)); });
-    if (mx > parseInt(selLast.value || "0", 10)){ selLast.value = String(mx); S.f.kpbLast = String(mx); save(); }
-  }
-  function renderList(){
-    var ul = $("rhList"); ul.textContent = "";
-    var arr = S.riw.map(function(r,i){ return {r:r, i:i}; }).sort(function(a,b){
-      return a.r.tgl < b.r.tgl ? 1 : a.r.tgl > b.r.tgl ? -1 : b.r.km - a.r.km;
-    }).slice(0, 20);
-    if (!arr.length){ var e = document.createElement("li"); e.textContent = "Belum ada catatan."; ul.appendChild(e); return; }
-    arr.forEach(function(x){
-      var li = document.createElement("li"), r = x.r;
-      li.textContent = tf(toDate(r.tgl)) + " · " + fmt(r.km) + " km · " + partName(r.part) + (r.biaya ? " · Rp " + fmt(r.biaya) : "");
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "mini"; b.textContent = "Hapus"; b.setAttribute("data-i", String(x.i));
-      li.appendChild(b); ul.appendChild(li);
-    });
-  }
-  function render(){ odoInfo(); syncKpb(); banner(); renderList(); }
-
-  function afterSync(){
-    if (!S || !S.riw) return;
-    var r = lastOf(currentPart().id), o = curOdo();
-    $("partLast").value = r ? r.km : "";
-    $("partTgl").value = r ? r.tgl : "";
-    if (!isNaN(o)) $("partOdo").value = o;
-  }
-
-  // form riwayat
-  var rp = $("rhPart"), g1 = document.createElement("optgroup"), g2 = document.createElement("optgroup");
-  g1.label = "Part"; g2.label = "Servis berkala (KPB)";
-  DB.parts.forEach(function(p){ var o = document.createElement("option"); o.value = p.id; o.textContent = short(p.nama); g1.appendChild(o); });
-  DB.kpb.forEach(function(k){ var o = document.createElement("option"); o.value = "kpb" + k.n; o.textContent = "KPB " + k.n; g2.appendChild(o); });
-  rp.appendChild(g1); rp.appendChild(g2);
-  $("rhTgl").value = iso(today0()); $("rhTgl").max = iso(today0());
-
-  $("btnOdo").addEventListener("click", function(){
-    var km = readNum("odoNow");
-    if (isNaN(km) || km < 0) return show("resOdo","bad","Odometer belum benar",["Isi dengan angka 0 atau lebih."]);
-    var err = addOdo(km, iso(today0()));
-    if (err) return show("resOdo","bad","Tidak disimpan",[err]);
-    save(); render(); afterSync();
-    show("resOdo","ok","Odometer tersimpan",[fmt(km) + " km."]);
-  });
-  $("kmHari").addEventListener("change", function(){
-    var v = readNum("kmHari");
-    if (v > 0){ S.kmHari = v; save(); render(); }
-  });
-  $("btnRh").addEventListener("click", function(){
-    var part = rp.value, km = readNum("rhKm"), tgl = $("rhTgl").value;
-    var bi = $("rhBiaya").value.trim() === "" ? 0 : readNum("rhBiaya");
-    if (isNaN(km) || km < 0) return show("resRh","bad","KM belum benar",["Isi odometer saat servis."]);
-    if (!tgl || toDate(tgl) > today0()) return show("resRh","bad","Tanggal tidak valid",["Tanggal tidak boleh kosong atau di masa depan."]);
-    if (isNaN(bi) || bi < 0) return show("resRh","bad","Biaya tidak valid",["Kosongkan, atau isi angka 0 atau lebih."]);
-    var o = curOdo();
-    var err = (isNaN(o) || km > o) ? addOdo(km, tgl) : "";
-    if (err) return show("resRh","bad","Data bertabrakan",[err]);
-    S.riw.push({part:part, km:km, tgl:tgl, biaya:bi});
-    if (S.riw.length > 500) S.riw.shift();
-    save(); render(); afterSync();
-    show("resRh","ok","Tersimpan",[partName(part) + " pada " + fmt(km) + " km."]);
-  });
-  $("rhList").addEventListener("click", function(e){
-    var i = e.target && e.target.getAttribute ? e.target.getAttribute("data-i") : null;
-    if (i === null || !confirm("Hapus catatan ini?")) return;
-    S.riw.splice(parseInt(i,10), 1);
-    save(); render(); afterSync();
-  });
-  ["kpbTgl","kpbLast"].forEach(function(id){
-    if (S.f[id] !== undefined) $(id).value = S.f[id];
-    $(id).addEventListener("change", function(){ S.f[id] = $(id).value; save(); render(); });
-  });
-
-  // pengingat kalender (.ics)
-  function fold(l){ var o = []; while (l.length > 73){ o.push(l.slice(0,73)); l = " " + l.slice(73); } o.push(l); return o.join("\r\n"); }
-  function download(text, name, type){
-    var u = URL.createObjectURL(new Blob([text], {type:type})), a = document.createElement("a");
-    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
-  }
-  $("btnIcs").addEventListener("click", function(){
-    var L = statusList(), n = $("icsNote");
-    if (!L.length){ n.textContent = "Belum ada data. Simpan odometer dan catat servis terakhir dulu."; return; }
-    var st = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-    var out = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PCX160 RoadSync//ID","CALSCALE:GREGORIAN"];
-    L.forEach(function(x){
-      var e = new Date(x.est.getFullYear(), x.est.getMonth(), x.est.getDate() + 1);
-      var ttl = "Servis PCX: " + x.n;
-      out.push("BEGIN:VEVENT","UID:pcx-" + x.id + "-" + iso(x.est) + "@roadsync","DTSTAMP:" + st,
-        "DTSTART;VALUE=DATE:" + iso(x.est).replace(/-/g,""),"DTEND;VALUE=DATE:" + iso(e).replace(/-/g,""),
-        "SUMMARY:" + ttl,"DESCRIPTION:" + x.teks.replace(/[\\;,]/g,"\\$&") + ". Perkiraan dari rata-rata km per hari.",
-        "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + ttl,"TRIGGER:-P1DT15H","END:VALARM",
-        "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + ttl,"TRIGGER:PT7H","END:VALARM","END:VEVENT");
-    });
-    out.push("END:VCALENDAR");
-    download(out.map(fold).join("\r\n") + "\r\n", "pengingat-pcx160.ics", "text/calendar;charset=utf-8");
-    n.textContent = L.length + " pengingat dibuat. Buka file yang terunduh untuk menambahkannya ke kalender HP.";
-  });
-
-  // cadangan
-  $("btnBak").addEventListener("click", function(){ download(JSON.stringify(S), "cadangan-pcx160.json", "application/json"); });
-  $("fileRes").addEventListener("change", function(e){
-    var f = e.target.files[0]; if (!f) return;
-    var fr = new FileReader();
-    fr.onload = function(){
-      try {
-        var o = JSON.parse(fr.result);
-        if (!o || !Array.isArray(o.odo) || !Array.isArray(o.riw)) throw new Error("bentuk");
-        load(o); save(); init();
-        show("resBak","ok","Cadangan dipulihkan",[S.riw.length + " catatan servis."]);
-      } catch(err){ show("resBak","bad","File tidak valid",["Pilih file cadangan-pcx160.json dari app ini."]); }
+    // ============================================================
+    // KONFIGURASI PART — tiap part independen, punya interval sendiri
+    // ============================================================
+    const PART_DATA = {
+        "oli-mesin":   { nama: "Oli Mesin",    interval: 4000,  part_number: "08C35-K1Z-800A" },
+        "oli-gardan":  { nama: "Oli Gardan",   interval: 8000,  part_number: "08C35-K1Z-800A" },
+        "busi":        { nama: "Busi",         interval: 12000, part_number: "98056-56718" },
+        "v-belt":      { nama: "V-Belt CVT",   interval: 24000, part_number: "23100-K1Z-T01" },
+        "filter-udara":{ nama: "Filter Udara", interval: 12000, part_number: "17220-K1Z-T01" }
     };
-    fr.readAsText(f); e.target.value = "";
-  });
 
-  function init(){
-    $("kmHari").value = S.kmHari;
-    ["kpbTgl","kpbLast"].forEach(function(id){ if (S.f[id] !== undefined) $(id).value = S.f[id]; });
-    syncPart(); render();
-  }
-  init();
-})();
-</script>
-</body>
-</html>
+    // ============================================================
+    // DATABASE DTC
+    // ============================================================
+    const databaseGlobal = {
+        "1x": { komponen: "Sensor MAP (Manifold Absolute Pressure)", gejala: "Mesin brebet, tarikan tidak responsif, idle tidak stabil.", solusi: "Periksa selang vakum dari throttle body. Jika putus, ganti selang.", part_number: "37830-K1Z-T01" },
+        "2x": { komponen: "Sensor CKP (Crankshaft Position)", gejala: "Mesin mati mendadak, tidak bisa distarter (tidak ada percikan api).", solusi: "Cek kabel pulser ke ECU. Jika kabel aman, ganti koil pulser.", part_number: "37500-K1Z-T01" },
+        "3x": { komponen: "Sensor O2 (Oksigen)", gejala: "Konsumsi bensin sangat boros, gas buang berbau menyengat.", solusi: "Cek kabel sensor O2. Ganti sensor jika sudah tidak mengirim sinyal.", part_number: "36531-K1Z-T01" },
+        "4x": { komponen: "Injektor (Injector)", gejala: "Mesin pincang, tidak mau idle (langsam mati).", solusi: "Lepas injektor, bersihkan menggunakan Ultrasonic Cleaner.", part_number: "16450-K1Z-T01" },
+        "7x": { komponen: "Sensor TP (Throttle Position)", gejala: "Tarikan gas tidak responsif, idle naik turun sendiri.", solusi: "Coba lakukan reset/kalibrasi TPS. Jika masih error, ganti Throttle Body.", part_number: "16400-K1Z-T01" },
+        "11x": { komponen: "Sensor Kecepatan (VSS)", gejala: "Speedometer mati (angka 0 terus), odometer tidak berjalan.", solusi: "Cek kabel sensor di area roda depan. Jika rusak ganti.", part_number: "37700-K1Z-T01" }
+    };
+
+    // ============================================================
+    // STORAGE — key per part: { "oli-mesin": 10000, "busi": 8000, ... }
+    // ============================================================
+    const STORAGE_KEY = 'pcx160_kmTerakhir_v2';
+
+    function getStoredKm() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+    function setStoredKm(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); showStorageInfo(); }
+        catch (e) { console.warn('Gagal simpan:', e); }
+    }
+    function showStorageInfo() {
+        const data = getStoredKm();
+        const n = Object.keys(data).length;
+        document.getElementById('storageInfo').textContent =
+            n ? `💾 ${n} data KM terakhir part tersimpan di perangkat ini.` : '';
+    }
+
+    // ============================================================
+    // HITUNG STATUS UNTUK SATU PART (independen)
+    // ============================================================
+    function hitungStatusPart(partKey, kmTerakhir, kmSekarang) {
+        const part = PART_DATA[partKey];
+        if (!Number.isFinite(kmTerakhir) || kmTerakhir < 0) {
+            return { status: 'none', sisa: null, kmBerjalan: null };
+        }
+        if (kmTerakhir > kmSekarang) {
+            return { status: 'invalid', sisa: null, kmBerjalan: null };
+        }
+        const kmBerjalan = kmSekarang - kmTerakhir;
+        const sisa = part.interval - kmBerjalan;
+        if (sisa <= 0) return { status: 'overdue', sisa, kmBerjalan };
+        if (sisa <= 500) return { status: 'warn', sisa, kmBerjalan };
+        return { status: 'ok', sisa, kmBerjalan };
+    }
+
+    // ============================================================
+    // RENDER TABEL PART
+    // ============================================================
+    function renderTable() {
+        const tbody = document.getElementById('partTbody');
+        const stored = getStoredKm();
+        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
+        tbody.innerHTML = '';
+
+        Object.keys(PART_DATA).forEach(key => {
+            const part = PART_DATA[key];
+            const kmTerakhir = stored[key];
+            const tr = document.createElement('tr');
+
+            // --- Kolom 1: Nama part ---
+            const tdName = document.createElement('td');
+            tdName.setAttribute('data-label', 'Part');
+            tdName.innerHTML = `<span class="part-name">${part.nama}<small>Interval ${part.interval.toLocaleString('id-ID')} KM</small></span>`;
+
+            // --- Kolom 2: Input KM terakhir (independen per part) ---
+            const tdInput = document.createElement('td');
+            tdInput.setAttribute('data-label', 'KM Terakhir');
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.inputMode = 'numeric';
+            input.placeholder = 'Belum diisi';
+            input.value = kmTerakhir !== undefined ? kmTerakhir : '';
+            input.id = 'km-' + key;
+            input.setAttribute('aria-label', `KM terakhir ganti ${part.nama}`);
+            // Setiap perubahan input → simpan + update hanya baris ini + summary
+            input.addEventListener('input', () => {
+                const val = parseFloat(input.value);
+                const s = getStoredKm();
+                if (Number.isFinite(val) && val >= 0) s[key] = val;
+                else delete s[key];
+                setStoredKm(s);
+                updateRowStatus(key);
+                updateSummary();
+            });
+            tdInput.appendChild(input);
+
+            // --- Kolom 3: Status (akan diisi updateRowStatus) ---
+            const tdStatus = document.createElement('td');
+            tdStatus.setAttribute('data-label', 'Status');
+            tdStatus.id = 'status-' + key;
+            tdStatus.textContent = '—';
+
+            // --- Kolom 4: Reset ---
+            const tdReset = document.createElement('td');
+            tdReset.setAttribute('data-label', 'Aksi');
+            const btn = document.createElement('button');
+            btn.className = 'reset-btn';
+            btn.type = 'button';
+            btn.textContent = 'Reset';
+            btn.setAttribute('aria-label', `Reset KM terakhir ${part.nama}`);
+            btn.onclick = () => resetPart(key);
+            tdReset.appendChild(btn);
+
+            tr.appendChild(tdName);
+            tr.appendChild(tdInput);
+            tr.appendChild(tdStatus);
+            tr.appendChild(tdReset);
+            tbody.appendChild(tr);
+
+            updateRowStatus(key);
+        });
+
+        updateSummary();
+    }
+
+    // ============================================================
+    // UPDATE STATUS SATU BARIS (tidak sentuh part lain)
+    // ============================================================
+    function updateRowStatus(partKey) {
+        const el = document.getElementById('status-' + partKey);
+        if (!el) return;
+        const stored = getStoredKm();
+        const kmTerakhir = stored[partKey];
+        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
+
+        if (!Number.isFinite(kmSekarang)) {
+            el.innerHTML = '<span class="status-badge status-none">Isi odometer</span>';
+            return;
+        }
+        if (kmTerakhir === undefined) {
+            el.innerHTML = '<span class="status-badge status-none">Belum diisi</span>';
+            return;
+        }
+        if (kmTerakhir > kmSekarang) {
+            el.innerHTML = '<span class="status-badge status-warn">⚠ KM invalid</span>';
+            return;
+        }
+        const r = hitungStatusPart(partKey, kmTerakhir, kmSekarang);
+        if (r.status === 'overdue') {
+            el.innerHTML = `<span class="status-badge status-warn">⚠ OVERDUE ${Math.abs(r.sisa).toLocaleString('id-ID')} KM</span>`;
+        } else if (r.status === 'warn') {
+            el.innerHTML = `<span class="status-badge status-warn">🔔 Sisa ${r.sisa.toLocaleString('id-ID')} KM</span>`;
+        } else {
+            el.innerHTML = `<span class="status-badge status-ok">✅ Sisa ${r.sisa.toLocaleString('id-ID')} KM</span>`;
+        }
+    }
+
+    // ============================================================
+    // SUMMARY — ringkasan semua part, tapi tiap part tetap independen
+    // ============================================================
+    function updateSummary() {
+        const bar = document.getElementById('summaryBar');
+        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
+        const stored = getStoredKm();
+
+        if (!Number.isFinite(kmSekarang)) {
+            bar.textContent = 'Isi odometer saat ini untuk melihat status semua part.';
+            bar.classList.remove('has-warn');
+            return;
+        }
+
+        const overdue = [];
+        const warn = [];
+        const ok = [];
+        let belum = 0;
+
+        Object.keys(PART_DATA).forEach(key => {
+            const kmTerakhir = stored[key];
+            if (kmTerakhir === undefined || kmTerakhir > kmSekarang) { belum++; return; }
+            const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
+            const nama = PART_DATA[key].nama;
+            if (r.status === 'overdue') overdue.push(`${nama} (+${Math.abs(r.sisa).toLocaleString('id-ID')} KM)`);
+            else if (r.status === 'warn') warn.push(`${nama} (sisa ${r.sisa.toLocaleString('id-ID')} KM)`);
+            else ok.push(nama);
+        });
+
+        if (overdue.length === 0 && warn.length === 0 && ok.length === 0) {
+            bar.textContent = 'Isi KM terakhir untuk tiap part yang sudah pernah diganti.';
+            bar.classList.remove('has-warn');
+            return;
+        }
+
+        let html = '';
+        if (overdue.length) {
+            html += `<div>⚠️ <strong>OVERDUE:</strong> ${overdue.join(', ')}</div>`;
+            bar.classList.add('has-warn');
+        } else {
+            bar.classList.remove('has-warn');
+        }
+        if (warn.length) html += `<div>🔔 <strong>Segera ganti:</strong> ${warn.join(', ')}</div>`;
+        if (ok.length) html += `<div>✅ <strong>Aman:</strong> ${ok.join(', ')}</div>`;
+        if (belum) html += `<div style="color:var(--text-muted);font-size:12px">ℹ️ ${belum} part belum diisi / tidak valid.</div>`;
+
+        bar.innerHTML = html;
+    }
+
+    // ============================================================
+    // RESET SATU PART SAJA
+    // ============================================================
+    function resetPart(partKey) {
+        const stored = getStoredKm();
+        if (stored[partKey] === undefined) {
+            alert(`Belum ada data KM terakhir untuk ${PART_DATA[partKey].nama}.`);
+            return;
+        }
+        if (!confirm(`Hapus data KM terakhir untuk ${PART_DATA[partKey].nama} saja? Part lain tidak terpengaruh.`)) return;
+        delete stored[partKey
