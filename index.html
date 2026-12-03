@@ -186,8 +186,10 @@
     <h2>🛠️ PCX 160 RoadSync</h2>
 
     <label for="kmSekarang">Odometer Saat Ini (KM):</label>
-    <input type="number" id="kmSekarang" placeholder="Contoh: 15000" min="0" value="15000" inputmode="numeric">
-    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">Ubah odometer → status semua part otomatis diperbarui.</p>
+    <input type="number" id="kmSekarang" placeholder="Contoh: 15000" min="0" inputmode="numeric">
+    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">
+        Tersimpan otomatis. Ubah odometer → status semua part diperbarui.
+    </p>
 
     <!-- ============ FITUR 1: STATUS PART ============ -->
     <h3>1. Status & Sisa KM Tiap Part</h3>
@@ -321,10 +323,10 @@
     };
 
     // ============================================================
-    // STORAGE: HISTORY (Level 2)
-    // Struktur: array of { id, part, km, tanggal, harga, createdAt }
+    // STORAGE: HISTORY + ODOMETER
     // ============================================================
     const HISTORY_KEY = 'pcx160_history_v1';
+    const ODOMETER_KEY = 'pcx160_odometer_v1';
 
     function getHistory() {
         try {
@@ -338,7 +340,20 @@
         catch (e) { console.warn('Gagal simpan history:', e); showToast('Gagal menyimpan data.', true); }
     }
 
-    // KM terakhir per part DITURUNKAN dari history (entri terbaru per part)
+    function getOdometer() {
+        try {
+            const v = parseFloat(localStorage.getItem(ODOMETER_KEY));
+            return Number.isFinite(v) && v >= 0 ? v : null;
+        } catch (e) { return null; }
+    }
+    function setOdometer(v) {
+        try {
+            if (Number.isFinite(v) && v >= 0) localStorage.setItem(ODOMETER_KEY, String(v));
+            else localStorage.removeItem(ODOMETER_KEY);
+        } catch (e) { console.warn('Gagal simpan odometer:', e); }
+    }
+
+    // KM terakhir per part DITURUNKAN dari history (entri dengan km tertinggi per part)
     function getKmTerakhirPerPart() {
         const result = {};
         getHistory().forEach(h => {
@@ -410,7 +425,7 @@
             tdKm.setAttribute('data-label', 'KM Terakhir');
             tdKm.textContent = kmTerakhir !== undefined ? fmt(kmTerakhir) + ' KM' : '—';
 
-                        // Status
+            // Status
             const tdStatus = document.createElement('td');
             tdStatus.setAttribute('data-label', 'Status');
             if (kmTerakhir === undefined) {
@@ -420,344 +435,4 @@
             } else if (kmTerakhir > kmSekarang) {
                 tdStatus.innerHTML = '<span class="status-badge status-warn">⚠ KM tidak valid</span>';
             } else {
-                const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
-                if (r.status === 'overdue')
-                    tdStatus.innerHTML = `<span class="status-badge status-warn">⚠ OVERDUE ${fmt(Math.abs(r.sisa))} KM</span>`;
-                else if (r.status === 'warn')
-                    tdStatus.innerHTML = `<span class="status-badge status-warn">🔔 Sisa ${fmt(r.sisa)} KM</span>`;
-                else
-                    tdStatus.innerHTML = `<span class="status-badge status-ok">✅ Sisa ${fmt(r.sisa)} KM</span>`;
-            }
-
-            tr.appendChild(tdName);
-            tr.appendChild(tdKm);
-            tr.appendChild(tdStatus);
-            tbody.appendChild(tr);
-        });
-
-        updateSummary();
-    }
-
-    function updateSummary() {
-        const bar = document.getElementById('summaryBar');
-        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
-        const kmTerakhirMap = getKmTerakhirPerPart();
-
-        const overdue = [], warn = [], ok = [];
-        let belum = 0;
-
-        Object.keys(PART_DATA).forEach(key => {
-            const kmTerakhir = kmTerakhirMap[key];
-            if (kmTerakhir === undefined || !Number.isFinite(kmSekarang) || kmTerakhir > kmSekarang) { belum++; return; }
-            const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
-            const nama = PART_DATA[key].nama;
-            if (r.status === 'overdue') overdue.push(`${nama} (+${fmt(Math.abs(r.sisa))} KM)`);
-            else if (r.status === 'warn') warn.push(`${nama} (sisa ${fmt(r.sisa)} KM)`);
-            else ok.push(nama);
-        });
-
-        if (overdue.length === 0 && warn.length === 0 && ok.length === 0) {
-            bar.textContent = 'Belum ada data servis. Catat penggantian part di bagian 2.';
-            bar.classList.remove('has-warn');
-            return;
-        }
-
-        let html = '';
-        if (overdue.length) {
-            html += `<div>⚠️ <strong>OVERDUE:</strong> ${overdue.join(', ')}</div>`;
-            bar.classList.add('has-warn');
-        } else {
-            bar.classList.remove('has-warn');
-        }
-        if (warn.length) html += `<div>🔔 <strong>Segera ganti:</strong> ${warn.join(', ')}</div>`;
-        if (ok.length) html += `<div>✅ <strong>Aman:</strong> ${ok.join(', ')}</div>`;
-        if (belum) html += `<div style="color:var(--text-muted);font-size:12px">ℹ️ ${belum} part belum ada data / belum valid.</div>`;
-        bar.innerHTML = html;
-    }
-
-    // ============================================================
-    // HISTORY: TAMBAH
-    // ============================================================
-    function tambahHistory() {
-        const part = document.getElementById('hPart').value;
-        const tanggal = document.getElementById('hTanggal').value;
-        const km = parseFloat(document.getElementById('hKm').value);
-        const harga = parseFloat(document.getElementById('hHarga').value);
-
-        if (!tanggal) return showToast('Tanggal wajib diisi.', true);
-        if (!Number.isFinite(km) || km < 0) return showToast('KM saat ganti tidak valid.', true);
-        if (!Number.isFinite(harga) || harga < 0) return showToast('Harga part tidak valid.', true);
-
-        const history = getHistory();
-        const entry = {
-            id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
-            part,
-            km,
-            tanggal,
-            harga,
-            createdAt: new Date().toISOString()
-        };
-        history.push(entry);
-        setHistory(history);
-
-        // Reset form
-        document.getElementById('hKm').value = '';
-        document.getElementById('hHarga').value = '';
-        // tanggal biarkan agar user bisa input beberapa part di tanggal yang sama
-
-        renderHistory();
-        renderPartTable();
-        showToast(`✅ Tersimpan: ${PART_DATA[part].nama} @ ${fmt(km)} KM`);
-    }
-
-    // ============================================================
-    // HISTORY: HAPUS SATU
-    // ============================================================
-    function hapusHistory(id) {
-        const history = getHistory();
-        const entry = history.find(h => h.id === id);
-        if (!entry) return;
-        const nama = PART_DATA[entry.part]?.nama || entry.part;
-        if (!confirm(`Hapus entri: ${nama} — ${fmt(entry.km)} KM (${fmtTanggal(entry.tanggal)})?`)) return;
-        setHistory(history.filter(h => h.id !== id));
-        renderHistory();
-        renderPartTable();
-        showToast('🗑️ Entri dihapus.');
-    }
-
-    // ============================================================
-    // HISTORY: HAPUS SEMUA
-    // ============================================================
-    function hapusSemuaHistory() {
-        if (getHistory().length === 0) return showToast('Riwayat sudah kosong.');
-        if (!confirm('Hapus SEMUA riwayat servis? Tindakan ini tidak bisa dibatalkan. Disarankan Ekspor JSON dulu sebagai backup.')) return;
-        setHistory([]);
-        renderHistory();
-        renderPartTable();
-        showToast('🗑️ Semua riwayat dihapus.');
-    }
-
-    // ============================================================
-    // HISTORY: RENDER TABEL
-    // ============================================================
-    function renderHistory() {
-        const tbody = document.getElementById('historyTbody');
-        const history = getHistory();
-
-        if (history.length === 0) {
-            tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Belum ada entri servis. Catat penggantian part di atas.</td></tr>`;
-            document.getElementById('totalBiaya').innerHTML = '';
-            showStorageInfo();
-            return;
-        }
-
-        // Urutkan: terbaru dulu (berdasarkan tanggal, lalu createdAt)
-        const sorted = [...history].sort((a, b) => {
-            if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? 1 : -1;
-            return (b.createdAt || '').localeCompare(a.createdAt || '');
-        });
-
-        tbody.innerHTML = '';
-        let total = 0;
-
-        sorted.forEach(h => {
-            total += Number(h.harga) || 0;
-            const tr = document.createElement('tr');
-
-            const tdTgl = document.createElement('td');
-            tdTgl.setAttribute('data-label', 'Tanggal');
-            tdTgl.className = 'tanggal-col';
-            tdTgl.textContent = fmtTanggal(h.tanggal);
-
-            const tdPart = document.createElement('td');
-            tdPart.setAttribute('data-label', 'Part');
-            tdPart.textContent = PART_DATA[h.part]?.nama || h.part;
-
-            const tdKm = document.createElement('td');
-            tdKm.setAttribute('data-label', 'KM');
-            tdKm.className = 'km-col';
-            tdKm.textContent = fmt(h.km) + ' KM';
-
-            const tdHarga = document.createElement('td');
-            tdHarga.setAttribute('data-label', 'Harga');
-            tdHarga.className = 'biaya-col';
-            tdHarga.textContent = fmtRp(h.harga);
-
-            const tdAct = document.createElement('td');
-            tdAct.setAttribute('data-label', 'Aksi');
-            tdAct.className = 'actions';
-            const btn = document.createElement('button');
-            btn.className = 'small danger';
-            btn.type = 'button';
-            btn.textContent = 'Hapus';
-            btn.setAttribute('aria-label', `Hapus entri ${PART_DATA[h.part]?.nama || h.part}`);
-            btn.onclick = () => hapusHistory(h.id);
-            tdAct.appendChild(btn);
-
-            tr.appendChild(tdTgl);
-            tr.appendChild(tdPart);
-            tr.appendChild(tdKm);
-            tr.appendChild(tdHarga);
-            tr.appendChild(tdAct);
-            tbody.appendChild(tr);
-        });
-
-        document.getElementById('totalBiaya').innerHTML =
-            `Total pengeluaran servis: <strong>${fmtRp(total)}</strong> (${history.length} entri)`;
-        showStorageInfo();
-    }
-
-    // ============================================================
-    // EXPORT / IMPORT JSON
-    // ============================================================
-    function exportJSON() {
-        const history = getHistory();
-        if (history.length === 0) return showToast('Tidak ada data untuk diekspor.', true);
-        const payload = {
-            app: 'PCX160-RoadSync-Tool',
-            version: 1,
-            exportedAt: new Date().toISOString(),
-            history
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const tgl = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `pcx160-servis-backup-${tgl}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('⬇️ File JSON berhasil diunduh.');
-    }
-
-    function importJSON(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const parsed = JSON.parse(e.target.result);
-                // Dukung dua format: { history: [...] } atau langsung array
-                let incoming = null;
-                if (parsed && Array.isArray(parsed.history)) incoming = parsed.history;
-                else if (Array.isArray(parsed)) incoming = parsed;
-                else throw new Error('Format tidak dikenali.');
-
-                // Validasi & sanitasi tiap entri
-                const cleaned = [];
-                incoming.forEach(h => {
-                    if (!h || typeof h !== 'object') return;
-                    if (!PART_DATA[h.part]) return;
-                    const km = Number(h.km);
-                    const harga = Number(h.harga);
-                    if (!Number.isFinite(km) || km < 0) return;
-                    if (!Number.isFinite(harga) || harga < 0) return;
-                    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.tanggal || '')) return;
-                    cleaned.push({
-                        id: h.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
-                        part: h.part,
-                        km,
-                        tanggal: h.tanggal,
-                        harga,
-                        createdAt: h.createdAt || new Date().toISOString()
-                    });
-                });
-
-                if (cleaned.length === 0) {
-                    showToast('File tidak berisi entri valid.', true);
-                    return;
-                }
-
-                // Mode: tanya user — merge atau replace
-                const existing = getHistory();
-                let mode = 'replace';
-                if (existing.length > 0) {
-                    const pilihan = confirm(
-                        `Ditemukan ${cleaned.length} entri valid di file.\n` +
-                        `Riwayat saat ini: ${existing.length} entri.\n\n` +
-                        `OK = GABUNG (merge, hindari duplikat id)\n` +
-                        `Cancel = GANTI TOTAL (replace)`
-                    );
-                    mode = pilihan ? 'merge' : 'replace';
-                }
-
-                let finalArr;
-                if (mode === 'merge') {
-                    const map = new Map();
-                    existing.forEach(h => map.set(h.id, h));
-                    cleaned.forEach(h => map.set(h.id, h)); // file menang jika id sama
-                    finalArr = Array.from(map.values());
-                } else {
-                    finalArr = cleaned;
-                }
-
-                setHistory(finalArr);
-                renderHistory();
-                renderPartTable();
-                showToast(`⬆️ Impor berhasil: ${cleaned.length} entri (${mode}).`);
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal impor: ' + err.message, true);
-            } finally {
-                event.target.value = ''; // reset agar bisa impor file yang sama lagi
-            }
-        };
-        reader.onerror = () => showToast('Gagal membaca file.', true);
-        reader.readAsText(file);
-    }
-
-    // ============================================================
-    // INFO STORAGE
-    // ============================================================
-    function showStorageInfo() {
-        const n = getHistory().length;
-        document.getElementById('storageInfo').textContent =
-            n ? `💾 ${n} entri servis tersimpan di perangkat ini. Backup rutin via Ekspor JSON!`
-              : '💾 Belum ada data tersimpan.';
-    }
-
-    // ============================================================
-    // DTC
-    // ============================================================
-    function cekDTC() {
-        const kode = document.getElementById('kodeKedip').value;
-        const box = document.getElementById('hasilDtc');
-        box.classList.add('active');
-        const data = databaseGlobal[kode];
-        if (data) {
-            box.innerHTML = `<strong>Komponen Rusak:</strong> ${data.komponen}<br>
-                             <strong>Gejala:</strong> ${data.gejala}<br><br>
-                             <strong>Solusi:</strong> ${data.solusi}<br><br>
-                             <strong>Part Number:</strong> <code>${data.part_number}</code>`;
-            box.classList.remove('warning');
-        } else {
-            box.innerHTML = 'Kode tidak ditemukan di database.';
-            box.classList.add('warning');
-        }
-    }
-
-    // ============================================================
-    // INISIALISASI
-    // ============================================================
-    document.getElementById('kmSekarang').addEventListener('input', () => {
-        renderPartTable();
-    });
-
-    // Default tanggal hari ini
-    (function setDefaultDate() {
-        const d = new Date();
-        const iso = d.getFullYear() + '-' +
-            String(d.getMonth() + 1).padStart(2, '0') + '-' +
-            String(d.getDate()).padStart(2, '0');
-        document.getElementById('hTanggal').value = iso;
-    })();
-
-    renderPartTable();
-    renderHistory();
-    showStorageInfo();
-</script>
-
-</body>
-</html>
+                const r = hitungSt
