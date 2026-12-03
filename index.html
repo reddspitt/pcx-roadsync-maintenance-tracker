@@ -219,12 +219,13 @@
         <div>
             <label for="hPart">Part:</label>
             <select id="hPart">
-                <option value="oli-mesin">Oli Mesin</option>
-                <option value="oli-gardan">Oli Gardan</option>
-                <option value="busi">Busi</option>
-                <option value="v-belt">V-Belt CVT</option>
-                <option value="filter-udara">Filter Udara</option>
-            </select>
+    <option value="oli-mesin">Oli Mesin</option>
+    <option value="oli-gardan">Oli Gardan</option>
+    <option value="busi">Busi</option>
+    <option value="filter-udara">Filter Udara</option>
+    <option value="coolant">Coolant</option>
+    <option value="v-belt">V-Belt CVT</option>
+</select>
         </div>
         <div>
             <label for="hTanggal">Tanggal:</label>
@@ -303,13 +304,13 @@
     // KONFIGURASI PART
     // ============================================================
     const PART_DATA = {
-        "oli-mesin":   { nama: "Oli Mesin",    interval: 2000  },
-        "oli-gardan":  { nama: "Oli Gardan",   interval: 8000  },
-        "busi":        { nama: "Busi",         interval: 12000 },
-        "v-belt":      { nama: "V-Belt CVT",   interval: 24000 },
-        "filter-udara":{ nama: "Filter Udara", interval: 12000 }
-    };
-
+    "oli-mesin":    { nama: "Oli Mesin",    interval: 2000  },
+    "oli-gardan":   { nama: "Oli Gardan",   interval: 8000  },
+    "busi":         { nama: "Busi",         interval: 12000 },
+    "filter-udara": { nama: "Filter Udara", interval: 12000 },
+    "coolant":      { nama: "Coolant",      interval: 24000 },
+    "v-belt":       { nama: "V-Belt CVT",   interval: 24000 }
+};
     // ============================================================
     // DATABASE DTC
     // ============================================================
