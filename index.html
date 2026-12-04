@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kalkulator servis & cek kode DTC Honda PCX 160 RoadSync. Buku servis digital dengan riwayat penggantian part.">
-    <title>PCX 160 RoadSync - Kalkulator Servis, Buku Servis & Cek DTC</title>
+    <title>PCX 160 RoadSync - Kalkulator Servis & Buku Servis</title>
     <style>
         :root {
             --bg: #f0f2f5;
@@ -59,7 +59,7 @@
         h2 { color: var(--primary); text-align: center; margin-top: 0; }
         h3 { color: var(--info); border-bottom: 2px solid var(--border); padding-bottom: 5px; margin-top: 25px; }
         label { font-weight: bold; font-size: 14px; display: block; margin-top: 10px; }
-        input[type="number"], input[type="date"], input[type="text"], select {
+        input[type="number"], input[type="date"], select {
             padding: 10px; width: 100%; margin-bottom: 10px;
             border: 1px solid var(--input-border); border-radius: 5px;
             font-size: 14px; background: var(--card); color: var(--text);
@@ -71,17 +71,6 @@
             font-weight: bold; font-size: 15px; margin-top: 5px;
         }
         button:hover { background: var(--primary-hover); }
-        button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
-        button.secondary {
-            background: transparent; color: var(--primary); border: 2px solid var(--primary);
-            margin-top: 8px; font-size: 13px; padding: 8px;
-        }
-        button.secondary:hover { background: var(--warn-bg); }
-        button.small {
-            padding: 6px 10px; font-size: 12px; width: auto; margin: 0;
-        }
-        button.danger { background: #c62828; }
-        button.danger:hover { background: #b71c1c; }
         .result-box {
             margin-top: 15px; padding: 15px;
             background: var(--info-bg); border-left: 5px solid var(--info);
@@ -89,92 +78,56 @@
         }
         .result-box.active { display: block; }
         .warning { background: var(--warn-bg); border-left-color: var(--primary); }
-        code {
-            background: var(--code-bg); padding: 2px 5px; border-radius: 3px;
-            font-weight: bold; color: var(--primary);
-        }
-        details {
-            margin-top: 10px; padding: 10px; background: var(--bg);
-            border-radius: 5px; font-size: 13px; color: var(--text-muted);
-        }
+        code { background: var(--code-bg); padding: 2px 5px; border-radius: 3px; font-weight: bold; color: var(--primary); }
+        details { margin-top: 10px; padding: 10px; background: var(--bg); border-radius: 5px; font-size: 13px; color: var(--text-muted); }
         details summary { cursor: pointer; font-weight: bold; color: var(--info); }
+        
         .storage-info { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; }
 
         /* ==== TABEL PART ==== */
         .part-table, .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .part-table th, .part-table td,
-        .history-table th, .history-table td {
+        .part-table th, .part-table td, .history-table th, .history-table td {
             padding: 8px 6px; border-bottom: 1px solid var(--border);
             font-size: 13px; text-align: left; vertical-align: middle;
         }
         .part-table th, .history-table th {
             background: var(--bg); color: var(--text-muted);
-            font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+            font-size: 12px; text-transform: uppercase;
         }
         .part-name { font-weight: bold; }
         .part-name small { display: block; font-weight: normal; color: var(--text-muted); font-size: 11px; }
-        .status-badge {
-            display: inline-block; padding: 3px 8px; border-radius: 12px;
-            font-size: 11px; font-weight: bold; white-space: nowrap;
-        }
+        .status-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; white-space: nowrap; }
         .status-ok    { background: var(--ok-bg);     color: var(--ok); }
         .status-warn  { background: var(--warn-bg);   color: var(--primary); }
         .status-none  { background: var(--bg);        color: var(--text-muted); }
-        .summary-bar {
-            margin-top: 15px; padding: 12px; border-radius: 6px;
-            background: var(--info-bg); border-left: 5px solid var(--info);
-            font-size: 13px; line-height: 1.5;
-        }
+        
+        .summary-bar { margin-top: 15px; padding: 12px; border-radius: 6px; background: var(--info-bg); border-left: 5px solid var(--info); font-size: 13px; line-height: 1.5; }
         .summary-bar.has-warn { background: var(--warn-bg); border-left-color: var(--primary); }
 
         /* ==== FORM HISTORY ==== */
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
-        .form-grid label { margin-top: 0; }
-
-        /* ==== HISTORY TABLE ==== */
-        .history-header {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 8px; margin-top: 10px;
-        }
+        .history-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .history-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .history-table td.actions { white-space: nowrap; text-align: right; }
-        .history-table .empty-row td {
-            text-align: center; color: var(--text-muted); font-style: italic; padding: 20px;
-        }
-        .history-table tr:hover { background: var(--bg); }
+        .history-table .empty-row td { text-align: center; color: var(--text-muted); font-style: italic; padding: 20px; }
         .history-table .km-col, .history-table .biaya-col { text-align: right; font-variant-numeric: tabular-nums; }
         .history-table .tanggal-col { white-space: nowrap; }
-        .total-biaya {
-            margin-top: 8px; text-align: right; font-size: 13px; color: var(--text-muted);
-        }
+        
+        .total-biaya { margin-top: 8px; text-align: right; font-size: 13px; color: var(--text-muted); }
         .total-biaya strong { color: var(--primary); }
-        .file-input {
-            display: none;
-        }
-        .toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--text); color: var(--card);
-            padding: 10px 18px; border-radius: 6px; font-size: 13px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
-        }
+        .file-input { display: none; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--card); padding: 10px 18px; border-radius: 6px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
         .toast.show { opacity: 1; }
         .toast.error { background: var(--primary); color: #fff; }
+        
+        .notif-banner { display: none; background: #ff9800; color: white; padding: 12px; border-radius: 5px; margin-bottom: 15px; font-weight: bold; text-align: center; cursor: pointer; }
+        
         @media (max-width: 560px) {
             .part-table thead, .history-table thead { display: none; }
-            .part-table tr, .history-table tr {
-                display: block; padding: 8px 0;
-                border-bottom: 1px solid var(--border);
-            }
-            .part-table td, .history-table td {
-                display: flex; justify-content: space-between; align-items: center;
-                border: none; padding: 4px 0;
-            }
-            .part-table td::before, .history-table td::before {
-                content: attr(data-label); font-weight: bold;
-                color: var(--text-muted); font-size: 11px; margin-right: 8px;
-            }
+            .part-table tr, .history-table tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
+            .part-table td, .history-table td { display: flex; justify-content: space-between; align-items: center; border: none; padding: 4px 0; }
+            .part-table td::before, .history-table td::before { content: attr(data-label); font-weight: bold; color: var(--text-muted); font-size: 11px; margin-right: 8px; }
             .history-table td.actions { justify-content: flex-end; }
             .history-table td.actions::before { display: none; }
         }
@@ -185,18 +138,29 @@
 <div class="container">
     <h2>🛠️ PCX 160 RoadSync</h2>
 
+    <!-- Banner Izin Notifikasi -->
+    <div id="notifBanner" class="notif-banner" onclick="requestNotificationPermission()">
+        🔔 Ketuk di sini untuk mengaktifkan Alarm Pengingat Servis di HP Anda!
+    </div>
+
+    <details style="margin-bottom: 10px;">
+        <summary>📘 Panduan Setel Odometer</summary>
+        <div style="font-size: 13px; line-height: 1.6; margin-top: 8px;">
+            <p style="margin-top: 0;">Aplikasi ini <strong>tidak membaca odometer otomatis</strong>. Masukkan angka manual dari speedometer (ODO).</p>
+            <ul style="margin-top: 4px; padding-left: 20px;">
+                <li>Angka <strong>tersimpan otomatis</strong> setelah Anda berhenti mengetik.</li>
+                <li>Perbarui odometer setiap kali mencatat servis agar estimasi akurat.</li>
+                <li>Data odometer aman saat di-refresh dan ikut tersimpan dalam Ekspor JSON.</li>
+            </ul>
+        </div>
+    </details>
+
     <label for="kmSekarang">Odometer Saat Ini (KM):</label>
     <input type="number" id="kmSekarang" placeholder="Contoh: 15000" min="0" inputmode="numeric">
-    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">
-        Tersimpan otomatis. Ubah odometer → status semua part diperbarui.
-    </p>
+    <p style="font-size:12px;color:var(--text-muted);margin:-5px 0 0;">Ubah odometer → status semua part diperbarui.</p>
 
     <!-- ============ FITUR 1: STATUS PART ============ -->
     <h3>1. Status & Sisa KM Tiap Part</h3>
-    <p style="font-size:12px;color:var(--text-muted);margin-top:0;">
-        KM terakhir tiap part <strong>otomatis diambil dari Buku Servis</strong> (entri terbaru per part). Catat penggantian di bagian 2 agar status di sini terisi.
-    </p>
-
     <table class="part-table">
         <thead>
             <tr>
@@ -214,18 +178,10 @@
 
     <!-- ============ FITUR 2: BUKU SERVIS ============ -->
     <h3>2. Buku Servis (Riwayat Penggantian)</h3>
-
     <div class="form-grid">
         <div>
             <label for="hPart">Part:</label>
-            <select id="hPart">
-    <option value="oli-mesin">Oli Mesin</option>
-    <option value="oli-gardan">Oli Gardan</option>
-    <option value="busi">Busi</option>
-    <option value="filter-udara">Filter Udara</option>
-    <option value="coolant">Coolant</option>
-    <option value="v-belt">V-Belt CVT</option>
-</select>
+            <select id="hPart"></select>
         </div>
         <div>
             <label for="hTanggal">Tanggal:</label>
@@ -240,14 +196,14 @@
             <input type="number" id="hHarga" placeholder="Contoh: 55000" min="0" inputmode="numeric">
         </div>
     </div>
-    <button onclick="tambahHistory()" aria-label="Simpan entri servis">➕ Simpan Entri Servis</button>
+    <button onclick="tambahHistory()">➕ Simpan Entri Servis</button>
 
     <div class="history-header">
         <h3 style="margin:0;border:none;padding:0;">📖 Riwayat Servis</h3>
         <div class="history-actions">
-            <button class="small secondary" onclick="exportJSON()" aria-label="Ekspor data JSON">⬇️ Ekspor JSON</button>
-            <button class="small secondary" onclick="document.getElementById('fileImport').click()" aria-label="Impor data JSON">⬆️ Impor JSON</button>
-            <button class="small danger" onclick="hapusSemuaHistory()" aria-label="Hapus semua riwayat">🗑️ Hapus Semua</button>
+            <button class="small secondary" onclick="exportJSON()">⬇️ Ekspor JSON</button>
+            <button class="small secondary" onclick="document.getElementById('fileImport').click()">⬆️ Impor JSON</button>
+            <button class="small danger" onclick="hapusSemuaHistory()">🗑️ Hapus Semua</button>
             <input type="file" id="fileImport" class="file-input" accept="application/json,.json" onchange="importJSON(event)">
         </div>
     </div>
@@ -270,16 +226,13 @@
 
     <!-- ============ FITUR 3: DTC ============ -->
     <h3>3. Cek Kode Kedip MIL (Kerusakan)</h3>
-
     <details>
         <summary>📖 Cara Membaca Kedipan MIL</summary>
         <p>Putar kunci kontak ke posisi ON (mesin mati). Lampu MIL akan berkedip dengan pola:</p>
         <ul>
             <li><strong>Kedipan panjang</strong> = puluhan</li>
             <li><strong>Kedipan pendek</strong> = satuan</li>
-            <li>Jeda antar kode = sekitar 2 detik</li>
         </ul>
-        <p>Contoh: 1 kedip panjang + 1 kedip pendek = kode <strong>11</strong> (Sensor Kecepatan).</p>
     </details>
 
     <label for="kodeKedip">Berapa kali lampu MIL berkedip?</label>
@@ -291,7 +244,7 @@
         <option value="7x">7x Kedip (Sensor TP)</option>
         <option value="11x">11x Kedip (Sensor Kecepatan)</option>
     </select>
-    <button onclick="cekDTC()" aria-label="Cek kode kerusakan">Cek Kerusakan</button>
+    <button onclick="cekDTC()">Cek Kerusakan</button>
     <div id="hasilDtc" class="result-box" role="status" aria-live="polite"></div>
 
     <div class="storage-info" id="storageInfo"></div>
@@ -301,60 +254,51 @@
 
 <script>
     // ============================================================
-    // KONFIGURASI PART
+    // KONFIGURASI PART (Berdasarkan Tabel Buku Manual Honda)
     // ============================================================
     const PART_DATA = {
-    "oli-mesin":    { nama: "Oli Mesin",    interval: 2000  },
-    "oli-gardan":   { nama: "Oli Gardan",   interval: 8000  },
-    "busi":         { nama: "Busi",         interval: 12000 },
-    "filter-udara": { nama: "Filter Udara", interval: 12000 },
-    "coolant":      { nama: "Coolant",      interval: 24000 },
-    "v-belt":       { nama: "V-Belt CVT",   interval: 24000 }
-};
+        "oli-mesin":      { nama: "Oli Mesin",                interval: 2000,  tipe: "Ganti" },
+        "saringan-udara": { nama: "Saringan Udara",           interval: 18000, tipe: "Ganti" },
+        "busi":           { nama: "Busi",                     interval: 12000, tipe: "Ganti" },
+        "coolant":        { nama: "Cairan Pendingin Radiator",interval: 36000, tipe: "Ganti" },
+        "v-belt":         { nama: "Drive Belt (V-Belt)",      interval: 24000, tipe: "Ganti" },
+        "oli-gardan":     { nama: "Oli Final Drive (Gardan)", interval: 12000, tipe: "Ganti" },
+        "minyak-rem":     { nama: "Minyak Rem",               interval: 24000, tipe: "Ganti" },
+        // --- Part Tambahan dari permintaan sebelumnya ---
+        "roller":         { nama: "Roller CVT",               interval: 24000, tipe: "Ganti" },
+        "slide-piece":    { nama: "Slide Piece",              interval: 24000, tipe: "Ganti" },
+        "rumah-roller":   { nama: "Rumah Roller",             interval: 48000, tipe: "Ganti" },
+        "accu":           { nama: "Accu / Aki",               interval: 24000, tipe: "Ganti" },
+        "baterai-remote": { nama: "Baterai Remote/Keyless",   interval: 24000, tipe: "Ganti" }
+    };
+
     // ============================================================
     // DATABASE DTC
     // ============================================================
     const databaseGlobal = {
-        "1x": { komponen: "Sensor MAP (Manifold Absolute Pressure)", gejala: "Mesin brebet, tarikan tidak responsif, idle tidak stabil.", solusi: "Periksa selang vakum dari throttle body. Jika putus, ganti selang.", part_number: "37830-K1Z-T01" },
-        "2x": { komponen: "Sensor CKP (Crankshaft Position)", gejala: "Mesin mati mendadak, tidak bisa distarter (tidak ada percikan api).", solusi: "Cek kabel pulser ke ECU. Jika kabel aman, ganti koil pulser.", part_number: "37500-K1Z-T01" },
-        "3x": { komponen: "Sensor O2 (Oksigen)", gejala: "Konsumsi bensin sangat boros, gas buang berbau menyengat.", solusi: "Cek kabel sensor O2. Ganti sensor jika sudah tidak mengirim sinyal.", part_number: "36531-K1Z-T01" },
-        "4x": { komponen: "Injektor (Injector)", gejala: "Mesin pincang, tidak mau idle (langsam mati).", solusi: "Lepas injektor, bersihkan menggunakan Ultrasonic Cleaner.", part_number: "16450-K1Z-T01" },
-        "7x": { komponen: "Sensor TP (Throttle Position)", gejala: "Tarikan gas tidak responsif, idle naik turun sendiri.", solusi: "Coba lakukan reset/kalibrasi TPS. Jika masih error, ganti Throttle Body.", part_number: "16400-K1Z-T01" },
-        "11x": { komponen: "Sensor Kecepatan (VSS)", gejala: "Speedometer mati (angka 0 terus), odometer tidak berjalan.", solusi: "Cek kabel sensor di area roda depan. Jika rusak ganti.", part_number: "37700-K1Z-T01" }
+        "1x": { komponen: "Sensor MAP", gejala: "Mesin brebet, idle tidak stabil.", solusi: "Periksa selang vakum.", part_number: "37830-K1Z-T01" },
+        "2x": { komponen: "Sensor CKP", gejala: "Mesin mati mendadak.", solusi: "Cek kabel pulser ke ECU.", part_number: "37500-K1Z-T01" },
+        "3x": { komponen: "Sensor O2", gejala: "Bensin boros.", solusi: "Cek kabel sensor O2.", part_number: "36531-K1Z-T01" },
+        "4x": { komponen: "Injektor", gejala: "Mesin pincang.", solusi: "Bersihkan injektor.", part_number: "16450-K1Z-T01" },
+        "7x": { komponen: "Sensor TP", gejala: "Gas tidak responsif.", solusi: "Kalibrasi TPS.", part_number: "16400-K1Z-T01" },
+        "11x": { komponen: "Sensor Kecepatan", gejala: "Speedometer mati.", solusi: "Cek kabel sensor roda depan.", part_number: "37700-K1Z-T01" }
     };
 
-    // ============================================================
-    // STORAGE: HISTORY + ODOMETER
-    // ============================================================
     const HISTORY_KEY = 'pcx160_history_v1';
     const ODOMETER_KEY = 'pcx160_odometer_v1';
+    const NOTIF_FLAG_KEY = 'pcx160_notified_parts';
 
-    function getHistory() {
-        try {
-            const raw = localStorage.getItem(HISTORY_KEY);
-            const arr = raw ? JSON.parse(raw) : [];
-            return Array.isArray(arr) ? arr : [];
-        } catch (e) { return []; }
-    }
-    function setHistory(arr) {
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); }
-        catch (e) { console.warn('Gagal simpan history:', e); showToast('Gagal menyimpan data.', true); }
-    }
+    // ============================================================
+    // STORAGE & UTILS
+    // ============================================================
+    function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; } }
+    function setHistory(arr) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (e) {} }
+    function getOdometer() { const v = parseFloat(localStorage.getItem(ODOMETER_KEY)); return Number.isFinite(v) && v >= 0 ? v : null; }
+    function setOdometer(v) { if (Number.isFinite(v) && v >= 0) localStorage.setItem(ODOMETER_KEY, String(v)); else localStorage.removeItem(ODOMETER_KEY); }
+    
+    function getNotifiedParts() { try { return JSON.parse(localStorage.getItem(NOTIF_FLAG_KEY)) || {}; } catch (e) { return {}; } }
+    function setNotifiedParts(obj) { localStorage.setItem(NOTIF_FLAG_KEY, JSON.stringify(obj)); }
 
-    function getOdometer() {
-        try {
-            const v = parseFloat(localStorage.getItem(ODOMETER_KEY));
-            return Number.isFinite(v) && v >= 0 ? v : null;
-        } catch (e) { return null; }
-    }
-    function setOdometer(v) {
-        try {
-            if (Number.isFinite(v) && v >= 0) localStorage.setItem(ODOMETER_KEY, String(v));
-            else localStorage.removeItem(ODOMETER_KEY);
-        } catch (e) { console.warn('Gagal simpan odometer:', e); }
-    }
-
-    // KM terakhir per part DITURUNKAN dari history (entri dengan km tertinggi per part)
     function getKmTerakhirPerPart() {
         const result = {};
         getHistory().forEach(h => {
@@ -366,9 +310,6 @@
         return result;
     }
 
-    // ============================================================
-    // TOAST
-    // ============================================================
     let toastTimer = null;
     function showToast(msg, isError) {
         const el = document.getElementById('toast');
@@ -376,431 +317,90 @@
         el.classList.toggle('error', !!isError);
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
     }
 
-    // ============================================================
-    // HELPER FORMAT
-    // ============================================================
     const fmt = n => Number(n).toLocaleString('id-ID');
     const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
     function fmtTanggal(iso) {
         if (!iso) return '-';
         const [y, m, d] = iso.split('-');
-        if (!y || !m || !d) return iso;
-        return `${d}/${m}/${y}`;
+        return (y && m && d) ? `${d}/${m}/${y}` : iso;
     }
 
     // ============================================================
-    // STATUS PART
+    // LOGIKA NOTIFIKASI ALARM (Sisa <= 100 KM)
+    // ============================================================
+    function requestNotificationPermission() {
+        if (!("Notification" in window)) {
+            showToast("Browser ini tidak mendukung notifikasi.", true);
+            return;
+        }
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                document.getElementById('notifBanner').style.display = 'none';
+                showToast("🔔 Alarm pengingat berhasil diaktifkan!");
+                checkAlarms(); // Cek langsung setelah diizinkan
+            } else {
+                showToast("Izin notifikasi ditolak.", true);
+            }
+        });
+    }
+
+    function checkAlarms() {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        
+        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
+        if (!Number.isFinite(kmSekarang)) return;
+
+        const kmTerakhirMap = getKmTerakhirPerPart();
+        const notifiedParts = getNotifiedParts();
+        let notifiedCount = 0;
+
+        Object.keys(PART_DATA).forEach(key => {
+            const kmTerakhir = kmTerakhirMap[key];
+            if (kmTerakhir === undefined || kmTerakhir > kmSekarang) return;
+
+            const part = PART_DATA[key];
+            const kmBerjalan = kmSekarang - kmTerakhir;
+            const sisa = part.interval - kmBerjalan;
+
+            // Jika sisa <= 100 KM DAN belum pernah dinotifikasi (atau odometer sudah berubah)
+            if (sisa <= 100) {
+                // Cek apakah sebelumnya sudah dinotif di sisa KM yang sama
+                if (notifiedParts[key] === sisa) return; 
+
+                const title = sisa <= 0 ? `⚠️ OVERDUE: ${part.nama}` : `🔔 Waktunya Ganti: ${part.nama}`;
+                const body = sisa <= 0 
+                    ? `Sudah lewat ${fmt(Math.abs(sisa))} KM dari interval! Segera ganti.`
+                    : `Sisa umur pakai tinggal ${fmt(sisa)} KM lagi. Siapkan budget untuk ganti.`;
+
+                new Notification(title, { body: body, icon: 'https://cdn-icons-png.flaticon.com/512/3204/3204519.png' });
+                
+                notifiedParts[key] = sisa; // Tandai sudah dinotif
+                notifiedCount++;
+            } else if (sisa > 100 && notifiedParts[key] !== undefined) {
+                // Jika sudah ganti part (sisa > 100), hapus tanda notif agar bisa notif lagi nanti
+                delete notifiedParts[key];
+            }
+        });
+
+        if (notifiedCount > 0) setNotifiedParts(notifiedParts);
+    }
+
+    // ============================================================
+    // RENDER UI
     // ============================================================
     function hitungStatusPart(partKey, kmTerakhir, kmSekarang) {
         const part = PART_DATA[partKey];
-        if (!Number.isFinite(kmTerakhir) || kmTerakhir < 0) return { status: 'none' };
         if (kmTerakhir > kmSekarang) return { status: 'invalid' };
         const kmBerjalan = kmSekarang - kmTerakhir;
         const sisa = part.interval - kmBerjalan;
         if (sisa <= 0) return { status: 'overdue', sisa };
-        if (sisa <= 500) return { status: 'warn', sisa };
+        if (sisa <= 100) return { status: 'warn', sisa };
         return { status: 'ok', sisa };
     }
 
     function renderPartTable() {
         const tbody = document.getElementById('partTbody');
-        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
-        const kmTerakhirMap = getKmTerakhirPerPart();
-        tbody.innerHTML = '';
-
-        Object.keys(PART_DATA).forEach(key => {
-            const part = PART_DATA[key];
-            const kmTerakhir = kmTerakhirMap[key];
-            const tr = document.createElement('tr');
-
-            // Nama
-            const tdName = document.createElement('td');
-            tdName.setAttribute('data-label', 'Part');
-            tdName.innerHTML = `<span class="part-name">${part.nama}<small>Interval ${fmt(part.interval)} KM</small></span>`;
-
-            // KM terakhir
-            const tdKm = document.createElement('td');
-            tdKm.setAttribute('data-label', 'KM Terakhir');
-            tdKm.textContent = kmTerakhir !== undefined ? fmt(kmTerakhir) + ' KM' : '—';
-
-            // Status
-            const tdStatus = document.createElement('td');
-            tdStatus.setAttribute('data-label', 'Status');
-            if (kmTerakhir === undefined) {
-                tdStatus.innerHTML = '<span class="status-badge status-none">Belum ada data</span>';
-            } else if (!Number.isFinite(kmSekarang)) {
-                tdStatus.innerHTML = '<span class="status-badge status-none">Isi odometer</span>';
-            } else if (kmTerakhir > kmSekarang) {
-                tdStatus.innerHTML = '<span class="status-badge status-warn">⚠ KM tidak valid</span>';
-            } else {
-                const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
-                if (r.status === 'overdue')
-                    tdStatus.innerHTML = `<span class="status-badge status-warn">⚠ OVERDUE ${fmt(Math.abs(r.sisa))} KM</span>`;
-                else if (r.status === 'warn')
-                    tdStatus.innerHTML = `<span class="status-badge status-warn">🔔 Sisa ${fmt(r.sisa)} KM</span>`;
-                else
-                    tdStatus.innerHTML = `<span class="status-badge status-ok">✅ Sisa ${fmt(r.sisa)} KM</span>`;
-            }
-
-            tr.appendChild(tdName);
-            tr.appendChild(tdKm);
-            tr.appendChild(tdStatus);
-            tbody.appendChild(tr);
-        });
-
-        updateSummary();
-    }
-
-    function updateSummary() {
-        const bar = document.getElementById('summaryBar');
-        const kmSekarang = parseFloat(document.getElementById('kmSekarang').value);
-        const kmTerakhirMap = getKmTerakhirPerPart();
-
-        const overdue = [], warn = [], ok = [];
-        let belum = 0;
-
-        Object.keys(PART_DATA).forEach(key => {
-            const kmTerakhir = kmTerakhirMap[key];
-            if (kmTerakhir === undefined || !Number.isFinite(kmSekarang) || kmTerakhir > kmSekarang) { belum++; return; }
-            const r = hitungStatusPart(key, kmTerakhir, kmSekarang);
-            const nama = PART_DATA[key].nama;
-            if (r.status === 'overdue') overdue.push(`${nama} (+${fmt(Math.abs(r.sisa))} KM)`);
-            else if (r.status === 'warn') warn.push(`${nama} (sisa ${fmt(r.sisa)} KM)`);
-            else ok.push(nama);
-        });
-
-        if (overdue.length === 0 && warn.length === 0 && ok.length === 0) {
-            bar.textContent = 'Belum ada data servis. Catat penggantian part di bagian 2.';
-            bar.classList.remove('has-warn');
-            return;
-        }
-
-        let html = '';
-        if (overdue.length) {
-            html += `<div>⚠️ <strong>OVERDUE:</strong> ${overdue.join(', ')}</div>`;
-            bar.classList.add('has-warn');
-        } else {
-            bar.classList.remove('has-warn');
-        }
-        if (warn.length) html += `<div>🔔 <strong>Segera ganti:</strong> ${warn.join(', ')}</div>`;
-        if (ok.length) html += `<div>✅ <strong>Aman:</strong> ${ok.join(', ')}</div>`;
-        if (belum) html += `<div style="color:var(--text-muted);font-size:12px">ℹ️ ${belum} part belum ada data / belum valid.</div>`;
-        bar.innerHTML = html;
-    }
-
-    // ============================================================
-    // HISTORY: TAMBAH
-    // ============================================================
-    function tambahHistory() {
-        const part = document.getElementById('hPart').value;
-        const tanggal = document.getElementById('hTanggal').value;
-        const km = parseFloat(document.getElementById('hKm').value);
-        const harga = parseFloat(document.getElementById('hHarga').value);
-
-        if (!tanggal) return showToast('Tanggal wajib diisi.', true);
-        if (!Number.isFinite(km) || km < 0) return showToast('KM saat ganti tidak valid.', true);
-        if (!Number.isFinite(harga) || harga < 0) return showToast('Harga part tidak valid.', true);
-
-        const history = getHistory();
-        const entry = {
-            id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
-            part,
-            km,
-            tanggal,
-            harga,
-            createdAt: new Date().toISOString()
-        };
-        history.push(entry);
-        setHistory(history);
-
-        // Reset form
-        document.getElementById('hKm').value = '';
-        document.getElementById('hHarga').value = '';
-
-        renderHistory();
-        renderPartTable();
-        showToast(`✅ Tersimpan: ${PART_DATA[part].nama} @ ${fmt(km)} KM`);
-    }
-
-    // ============================================================
-    // HISTORY: HAPUS SATU
-    // ============================================================
-    function hapusHistory(id) {
-        const history = getHistory();
-        const entry = history.find(h => h.id === id);
-        if (!entry) return;
-        const nama = PART_DATA[entry.part]?.nama || entry.part;
-        if (!confirm(`Hapus entri: ${nama} — ${fmt(entry.km)} KM (${fmtTanggal(entry.tanggal)})?`)) return;
-        setHistory(history.filter(h => h.id !== id));
-        renderHistory();
-        renderPartTable();
-        showToast('🗑️ Entri dihapus.');
-    }
-
-    // ============================================================
-    // HISTORY: HAPUS SEMUA
-    // ============================================================
-    function hapusSemuaHistory() {
-        if (getHistory().length === 0) return showToast('Riwayat sudah kosong.');
-        if (!confirm('Hapus SEMUA riwayat servis? Tindakan ini tidak bisa dibatalkan. Disarankan Ekspor JSON dulu sebagai backup.')) return;
-        setHistory([]);
-        renderHistory();
-        renderPartTable();
-        showToast('🗑️ Semua riwayat dihapus.');
-    }
-
-    // ============================================================
-    // HISTORY: RENDER TABEL
-    // ============================================================
-    function renderHistory() {
-        const tbody = document.getElementById('historyTbody');
-        const history = getHistory();
-
-        if (history.length === 0) {
-            tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Belum ada entri servis. Catat penggantian part di atas.</td></tr>`;
-            document.getElementById('totalBiaya').innerHTML = '';
-            showStorageInfo();
-            return;
-        }
-
-        // Urutkan: terbaru dulu (berdasarkan tanggal, lalu createdAt)
-        const sorted = [...history].sort((a, b) => {
-            if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? 1 : -1;
-            return (b.createdAt || '').localeCompare(a.createdAt || '');
-        });
-
-        tbody.innerHTML = '';
-        let total = 0;
-
-        sorted.forEach(h => {
-            total += Number(h.harga) || 0;
-            const tr = document.createElement('tr');
-
-            const tdTgl = document.createElement('td');
-            tdTgl.setAttribute('data-label', 'Tanggal');
-            tdTgl.className = 'tanggal-col';
-            tdTgl.textContent = fmtTanggal(h.tanggal);
-
-            const tdPart = document.createElement('td');
-            tdPart.setAttribute('data-label', 'Part');
-            tdPart.textContent = PART_DATA[h.part]?.nama || h.part;
-
-            const tdKm = document.createElement('td');
-            tdKm.setAttribute('data-label', 'KM');
-            tdKm.className = 'km-col';
-            tdKm.textContent = fmt(h.km) + ' KM';
-
-            const tdHarga = document.createElement('td');
-            tdHarga.setAttribute('data-label', 'Harga');
-            tdHarga.className = 'biaya-col';
-            tdHarga.textContent = fmtRp(h.harga);
-
-            const tdAct = document.createElement('td');
-            tdAct.setAttribute('data-label', 'Aksi');
-            tdAct.className = 'actions';
-            const btn = document.createElement('button');
-            btn.className = 'small danger';
-            btn.type = 'button';
-            btn.textContent = 'Hapus';
-            btn.setAttribute('aria-label', `Hapus entri ${PART_DATA[h.part]?.nama || h.part}`);
-            btn.onclick = () => hapusHistory(h.id);
-            tdAct.appendChild(btn);
-
-            tr.appendChild(tdTgl);
-            tr.appendChild(tdPart);
-            tr.appendChild(tdKm);
-            tr.appendChild(tdHarga);
-            tr.appendChild(tdAct);
-            tbody.appendChild(tr);
-        });
-
-        document.getElementById('totalBiaya').innerHTML =
-            `Total pengeluaran servis: <strong>${fmtRp(total)}</strong> (${history.length} entri)`;
-        showStorageInfo();
-    }
-
-    // ============================================================
-    // EXPORT / IMPORT JSON
-    // ============================================================
-    function exportJSON() {
-        const history = getHistory();
-        const odometer = getOdometer();
-        if (history.length === 0 && odometer === null) return showToast('Tidak ada data untuk diekspor.', true);
-        const payload = {
-            app: 'PCX160-RoadSync-Tool',
-            version: 2,
-            exportedAt: new Date().toISOString(),
-            odometer: odometer,
-            history
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const tgl = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `pcx160-servis-backup-${tgl}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('⬇️ File JSON berhasil diunduh.');
-    }
-
-    function importJSON(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const parsed = JSON.parse(e.target.result);
-                // Dukung dua format: { history: [...] } atau langsung array
-                let incoming = null;
-                if (parsed && Array.isArray(parsed.history)) incoming = parsed.history;
-                else if (Array.isArray(parsed)) incoming = parsed;
-                else throw new Error('Format tidak dikenali.');
-
-                // Validasi & sanitasi tiap entri
-                const cleaned = [];
-                incoming.forEach(h => {
-                    if (!h || typeof h !== 'object') return;
-                    if (!PART_DATA[h.part]) return;
-                    const km = Number(h.km);
-                    const harga = Number(h.harga);
-                    if (!Number.isFinite(km) || km < 0) return;
-                    if (!Number.isFinite(harga) || harga < 0) return;
-                    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.tanggal || '')) return;
-                    cleaned.push({
-                        id: h.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
-                        part: h.part,
-                        km,
-                        tanggal: h.tanggal,
-                        harga,
-                        createdAt: h.createdAt || new Date().toISOString()
-                    });
-                });
-
-                if (cleaned.length === 0 && !(parsed && Number.isFinite(Number(parsed.odometer)))) {
-                    showToast('File tidak berisi entri valid.', true);
-                    return;
-                }
-
-                // Mode: tanya user — merge atau replace
-                const existing = getHistory();
-                let mode = 'replace';
-                if (existing.length > 0) {
-                    const pilihan = confirm(
-                        `Ditemukan ${cleaned.length} entri valid di file.\n` +
-                        `Riwayat saat ini: ${existing.length} entri.\n\n` +
-                        `OK = GABUNG (merge, hindari duplikat id)\n` +
-                        `Cancel = GANTI TOTAL (replace)`
-                    );
-                    mode = pilihan ? 'merge' : 'replace';
-                }
-
-                let finalArr;
-                if (mode === 'merge') {
-                    const map = new Map();
-                    existing.forEach(h => map.set(h.id, h));
-                    cleaned.forEach(h => map.set(h.id, h));
-                    finalArr = Array.from(map.values());
-                } else {
-                    finalArr = cleaned;
-                }
-
-                setHistory(finalArr);
-
-                // Impor odometer jika ada di file
-                if (parsed && Number.isFinite(Number(parsed.odometer)) && Number(parsed.odometer) >= 0) {
-                    setOdometer(Number(parsed.odometer));
-                    document.getElementById('kmSekarang').value = Number(parsed.odometer);
-                }
-
-                renderHistory();
-                renderPartTable();
-                showToast(`⬆️ Impor berhasil: ${cleaned.length} entri (${mode}).`);
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal impor: ' + err.message, true);
-            } finally {
-                event.target.value = '';
-            }
-        };
-        reader.onerror = () => showToast('Gagal membaca file.', true);
-        reader.readAsText(file);
-    }
-
-    // ============================================================
-    // INFO STORAGE
-    // ============================================================
-    function showStorageInfo() {
-        const n = getHistory().length;
-        document.getElementById('storageInfo').textContent =
-            n ? `💾 ${n} entri servis tersimpan di perangkat ini. Backup rutin via Ekspor JSON!`
-              : '💾 Belum ada data tersimpan.';
-    }
-
-    // ============================================================
-    // DTC
-    // ============================================================
-    function cekDTC() {
-        const kode = document.getElementById('kodeKedip').value;
-        const box = document.getElementById('hasilDtc');
-        box.classList.add('active');
-        const data = databaseGlobal[kode];
-        if (data) {
-            box.innerHTML = `<strong>Komponen Rusak:</strong> ${data.komponen}<br>
-                             <strong>Gejala:</strong> ${data.gejala}<br><br>
-                             <strong>Solusi:</strong> ${data.solusi}<br><br>
-                             <strong>Part Number:</strong> <code>${data.part_number}</code>`;
-            box.classList.remove('warning');
-        } else {
-            box.innerHTML = 'Kode tidak ditemukan di database.';
-            box.classList.add('warning');
-        }
-    }
-
-    // ============================================================
-    // INISIALISASI
-    // ============================================================
-    const kmInput = document.getElementById('kmSekarang');
-
-    // Auto-save odometer (debounce 400ms) + refresh tampilan
-    let odometerSaveTimer = null;
-    kmInput.addEventListener('input', () => {
-        renderPartTable();
-        clearTimeout(odometerSaveTimer);
-        odometerSaveTimer = setTimeout(() => {
-            const v = parseFloat(kmInput.value);
-            if (Number.isFinite(v) && v >= 0) {
-                setOdometer(v);
-            } else if (kmInput.value.trim() === '') {
-                setOdometer(null); // kosongkan → hapus dari storage
-            }
-        }, 400);
-    });
-
-    // Load odometer tersimpan saat halaman dibuka
-    (function loadOdometer() {
-        const saved = getOdometer();
-        if (saved !== null) kmInput.value = saved;
-    })();
-
-    // Default tanggal hari ini
-    (function setDefaultDate() {
-        const d = new Date();
-        const iso = d.getFullYear() + '-' +
-            String(d.getMonth() + 1).padStart(2, '0') + '-' +
-            String(d.getDate()).padStart(2, '0');
-        document.getElementById('hTanggal').value = iso;
-    })();
-
-    renderPartTable();
-    renderHistory();
-    showStorageInfo();
-</script>
-
-</body>
-</html>
+        const kmSek
